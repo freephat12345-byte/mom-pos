@@ -1,0 +1,342 @@
+-<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS ร้านคุณแม่</title>
+  <style>
+    :root {
+      --primary: #4CAF50;
+      --primary-dark: #45a049;
+      --bg: #f9f9f9;
+      --card: #ffffff;
+      --text: #333;
+      --text-light: #666;
+      --error: #f44336;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "TH Sarabun New", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+    }
+
+    .container { max-width: 100%; padding: 1rem; }
+
+    /* === Tabs === */
+    .tabs { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 1rem; }
+    .tab-btn {
+      flex: 1; padding: 0.75rem 1rem; background: var(--primary); color: #fff;
+      border: none; border-radius: 0; font-size: 1rem; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .tab-btn:hover:not(.active) { background: #388e3c; }
+    .tab-btn.active { background: var(--primary-dark); }
+
+    .tab-content { display: none; animation: fadeIn 0.3s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* === Forms === */
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: 0.3rem; font-weight: bold; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%; padding: 0.5rem; font-size: 1rem;
+      border: 1px solid #ccc; border-radius: 4px;
+    }
+    .btn {
+      display: inline-block; padding: 0.75rem 1.5rem; font-size: 1rem;
+      border: none; border-radius: 4px; cursor: pointer; transition: background 0.2s; width: 100%;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #2196f3; color: #fff; }
+    .btn-secondary:hover { background: #1976d2; }
+    .btn-danger { background: var(--error); color: #fff; }
+    .btn-danger:hover { background: #d32f2f; }
+
+    /* === Tables === */
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { padding: 0.5rem; border: 1px solid #ddd; text-align: left; }
+    th { background: var(--primary); color: #fff; }
+
+    /* === QR Scanner === */
+    #qrScanner {
+      border: 2px solid #ddd; border-radius: 4px; margin-top: 0.5rem; background: #000; min-height: 200px;
+    }
+    .qr-instruction { color: #fff; text-align: center; padding: 1rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1">หน้าร้าน</button>
+    <button class="tab-btn" data-tab="tab2">คลังสินค้า</button>
+    <button class="tab-btn" data-tab="tab3">ประวัติการขาย</button>
+  </div>
+
+  <!-- Tab 1: หน้าร้าน -->
+  <div id="tab1" class="tab-content active">
+    <h2>หน้าร้าน</h2>
+    <div class="form-group" style="margin-bottom:1rem;">
+      <label>ยอดวันนี้</label>
+      <span id="todayTotal" style="font-size:1.2rem; color:var(--primary);">0 บาท</span>
+    </div>
+    <div class="form-group" style="margin-bottom:1rem;">
+      <label>จำนวนรายการวันนี้</label>
+      <span id="todayCount">0</span>
+    </div>
+
+    <div class="form-group"><label>รหัสสินค้า/บาร์โค้ด</label><input type="text" id="barcode" placeholder="สแกนหรือพิมพ์รหัส"></div>
+    <div class="form-group"><label>จำนวน</label><input type="number" id="qty" value="1" min="1"></div>
+    <div class="form-group"><label>ราคาขาย</label><input type="number" id="price" step="0.01" min="0"></div>
+
+    <button class="btn btn-primary" id="recordSaleBtn">บันทึกการขาย</button>
+
+    <!-- QR Scan -->
+    <button class="btn btn-secondary" id="scanBtn">สแกนบาร์โค้ด</button>
+    <div id="qrScanner" class="qr-instruction">กดปุ่มสแกนเพื่ออ่านบาร์โค้ด</div>
+  </div>
+
+  <!-- Tab 2: คลังสินค้า -->
+  <div id="tab2" class="tab-content">
+    <h2>คลังสินค้า</h2>
+    <div class="form-group" style="margin-bottom:1rem;"><label>รหัสสินค้า (Barcode)</label><input type="text" id="prodBarcode" placeholder="พิมพ์รหัส"></div>
+    <div class="form-group"><label>ชื่อสินค้า</label><input type="text" id="prodName" placeholder="ชื่อสินค้า"></div>
+    <div class="form-group"><label>ราคาขาย</label><input type="number" id="prodPrice" step="0.01" min="0"></div>
+    <div class="form-group"><label>ราคาต้นทุน</label><input type="number" id="prodCost" step="0.01" min="0"></div>
+    <div class="form-group"><label>สต็อก</label><input type="number" id="prodStock" min="0"></div>
+
+    <button class="btn btn-primary" id="saveProductBtn">บันทึกสินค้า</button>
+    <p><small id="productMsg" style="margin-top:0.5rem;"></small></p>
+
+    <table>
+      <thead>
+        <tr><th>Barcode</th><th>ชื่อสินค้า</th><th>ราคา</th><th>ต้นทุน</th><th>สต็อก</th><th>จัดการ</th></tr>
+      </thead>
+      <tbody id="productsTable"></tbody>
+    </table>
+  </div>
+
+  <!-- Tab 3: ประวัติการขาย -->
+  <div id="tab3" class="tab-content">
+    <h2>ประวัติการขายย้อนหลัง</h2>
+    <div class="form-group" style="margin-bottom:1rem;"><label>เลือกวันที่</label><input type="date" id="datePicker"></div>
+    <button class="btn btn-secondary" id="loadSalesBtn">โหลดประวัติ</button>
+
+    <table>
+      <thead>
+        <tr><th>วันที่</th><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>จำนวน</th><th>ราคารวม</th><th>กำไร</th></tr>
+      </thead>
+      <tbody id="salesTable"></tbody>
+    </table>
+  </div>
+</div>
+
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- html5-qrcode library -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.0.9/dist/html5-qrcode.min.js"></script>
+
+  <script>
+    // ==== Configuration ====
+    const SUPABASE_URL = 'https://sypcwvbndwsembozhbyp.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_YT6zGr6Azf_ZW75uirepYw_gONuW5fg'; // <<<--- กรุณากรอก key ของคุณตรงนี้
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ==== State ====
+    let editingProductId = null;
+
+    // ==== Tab Switching ====
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ==== Tab 1: หน้าร้าน ====
+    async function loadSummary() {
+      const now = new Date();
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const startDayStr = startOfDay.toISOString();
+      const startMonthStr = startOfMonth.toISOString();
+
+      let todayCount = 0, todayTotal = 0;
+
+      // Today
+      const { count, error: tError } = await supabase
+        .from('sales').select('*', { count: 'exact', head: true })
+        .gte('created_at', startDayStr).lte('created_at', now.toISOString());
+      if (!tError && count !== undefined) todayCount = count;
+
+      const { data: todayData } = await supabase
+        .from('sales').select('total_price').gte('created_at', startDayStr).lte('created_at', now.toISOString());
+      if (todayData) todayData.forEach(r => { todayTotal += parseFloat(r.total_price) || 0; });
+
+      document.getElementById('todayCount').innerText = todayCount;
+      document.getElementById('todayTotal').innerText = todayTotal.toLocaleString('th-TH') + ' บาท';
+    }
+    loadSummary();
+
+    // Record sale
+    document.getElementById('recordSaleBtn').addEventListener('click', async () => {
+      const barcode = document.getElementById('barcode').value.trim();
+      const qty = parseInt(document.getElementById('qty').value, 10) || 1;
+      const price = parseFloat(document.getElementById('price').value) || 0;
+
+      if (!barcode) { alert('กรุณาสแกนหรือพิมพ์รหัสสินค้า'); return; }
+
+      // Fetch product cost
+      const { data: prod, error: pError } = await supabase
+        .from('products').select('name, price, cost, stock').eq('barcode', barcode).single();
+
+      if (pError || !prod) { alert('ไม่พบสินค้ารหัสนี้ในฐานข้อมูล'); console.error(pError); return; }
+
+      const productName = prod.name;
+      const cost = prod.cost || 0;
+      const sellPrice = prod.price || price; // fallback to input if product price not set
+      const totalPrice = sellPrice * qty;
+      const profit = (sellPrice - cost) * qty;
+
+      // Insert sale
+      const { error: sError } = await supabase.from('sales').insert([{
+        barcode, product_name: productName, qty, total_price: totalPrice, total_profit: profit
+      }]);
+
+      if (sError) { alert('บันทึกการขายไม่สำเร็จ: ' + sError.message); console.error(sError); return; }
+
+      // Update product stock
+      await supabase.from('products').update({ stock: (prod.stock || 0) - qty }).eq('barcode', barcode);
+
+      // Refresh summary
+      loadSummary();
+
+      // Clear form
+      document.getElementById('barcode').value = '';
+      document.getElementById('price').value = '';
+      alert('บันทึกการขายเรียบร้อยครับ');
+    });
+
+    // QR Code Scan
+    document.getElementById('scanBtn').addEventListener('click', () => {
+      const scanner = new HTML5QrcodeScanner('qrScanner', { preferFrontCamera: true });
+      scanner.render(
+        function (decodedText, decodedResult) {
+          document.getElementById('barcode').value = decodedText;
+          scanner.clear();
+          alert('สแกนสำเร็จ: ' + decodedText);
+        },
+        function (err) { console.error(err); }
+      );
+    });
+
+    // ==== Tab 2: คลังสินค้า ====
+    window.deleteProduct = async function (barcode) {
+      if (!confirm('ลบสินค้านี้หรือไม่?')) return;
+      const { error } = await supabase.from('products').delete().eq('barcode', barcode);
+      if (error) alert('ลบไม่สำเร็จ: ' + error.message);
+      else loadProducts();
+    };
+
+    window.editProduct = function (barcode) {
+      const { data: prod } = await supabase.from('products').select('*').eq('barcode', barcode).single();
+      if (!prod) return;
+      editingProductId = prod.id;
+      document.getElementById('prodBarcode').value = prod.barcode;
+      document.getElementById('prodName').value = prod.name;
+      document.getElementById('prodPrice').value = prod.price || '';
+      document.getElementById('prodCost').value = prod.cost || '';
+      document.getElementById('prodStock').value = prod.stock || '';
+      document.getElementById('productMsg').innerText = 'กำลังแก้ไขสินค้ารหัส ' + barcode;
+    };
+
+    loadProducts = async function() {
+      const { data, error } = await supabase.from('products').select('*');
+      if (error) { console.error(error); document.getElementById('productMsg').innerText = 'ดึงข้อมูลไม่สำเร็จ'; return; }
+      const tbody = document.getElementById('productsTable');
+      tbody.innerHTML = '';
+      data.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${p.barcode}</td><td>${p.name}</td>
+          <td>${(p.price||0).toLocaleString('th-TH')} บาท</td>
+          <td>${(p.cost||0).toLocaleString('th-TH')} บาท</td>
+          <td>${p.stock||0}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.barcode}')">ลบ</button>
+              <button class="btn btn-secondary btn-sm" onclick="editProduct('${p.barcode}')">แก้ไข</button></td>`;
+        tbody.appendChild(tr);
+      });
+    };
+
+    document.getElementById('saveProductBtn').addEventListener('click', async () => {
+      const barcode = document.getElementById('prodBarcode').value.trim();
+      const name = document.getElementById('prodName').value.trim();
+      const price = parseFloat(document.getElementById('prodPrice').value) || 0;
+      const cost = parseFloat(document.getElementById('prodCost').value) || 0;
+      const stock = parseInt(document.getElementById('prodStock').value, 10) || 0;
+
+      if (!barcode || !name) { alert('กรอกครบถ้วนครับ (Barcode, Name)'); return; }
+
+      if (editingProductId !== null) {
+        const { error } = await supabase.from('products').update({ name, price, cost, stock }).eq('id', editingProductId);
+        if (error) alert('อัปเดตไม่สำเร็จ: ' + error.message);
+        else { alert('อัปเดตสินค้าเรียบร้อย'); editingProductId = null; loadProducts(); }
+      } else {
+        const { error } = await supabase.from('products').insert([{ barcode, name, price, cost, stock }]);
+        if (error) alert('บันทึกสินค้าไม่สำเร็จ: ' + error.message);
+        else { alert('เพิ่มสินค้าเรียบร้อย'); loadProducts(); }
+      }
+    });
+
+    // Load products on init
+    loadProducts();
+
+    // ==== Tab 3: ประวัติการขาย ====
+    document.getElementById('loadSalesBtn').addEventListener('click', async () => {
+      const selectedDate = document.getElementById('datePicker').value;
+      if (!selectedDate) { alert('เลือกวันที่ก่อนครับ'); return; }
+      const startOfDay = selectedDate + 'T00:00:00.000Z';
+      const endOfDay = selectedDate + 'T23:59:59.999Z';
+
+      const { data, error } = await supabase
+        .from('sales').select('*, created_at')
+        .gte('created_at', startOfDay).lte('created_at', endOfDay).order('created_at', { ascending: false });
+
+      if (error) { console.error(error); alert('โหลดประวัติไม่สำเร็จ: ' + error.message); return; }
+
+      const tbody = document.getElementById('salesTable');
+      tbody.innerHTML = '';
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">ไม่มีข้อมูลในวันที่เลือก</td></tr>';
+        return;
+      }
+
+      data.forEach(s => {
+        const created = new Date(s.created_at);
+        const dateTh = created.toLocaleDateString('th-TH', { year: 'numeric', month: '2-digit', day: '2-digit' });
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${dateTh}</td><td>${s.barcode}</td><td>${s.product_name}</td>
+          <td>${s.qty}</td><td>${parseFloat(s.total_price).toLocaleString('th-TH')} บาท</td>
+          <td>${parseFloat(s.total_profit).toLocaleString('th-TH')} บาท</td>`;
+        tbody.appendChild(tr);
+      });
+    });
+
+    // Auto-load today's date
+    document.getElementById('datePicker').value = new Date().toISOString().split('T')[0];
+    document.getElementById('loadSalesBtn').click();
+  </script>
+</body>
+</html>
