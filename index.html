@@ -4,85 +4,346 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ร้านค้าแม่จ๋า POS</title>
+  
+  <!-- ฟอนต์ภาษาไทยสวยๆ อ่านง่าย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
   <!-- ไลบรารีสแกนบาร์โค้ดและเชื่อมต่อ Supabase -->
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     :root {
-      --primary: #16a34a;
-      --primary-dark: #15803d;
-      --scan: #0284c7;
-      --danger: #dc2626;
-      --bg: #f1f5f9;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #0284c7;
+      --danger: #ef4444;
+      --orange: #f59e0b;
+      --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
       --sub: #64748b;
+      --border: #e2e8f0;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto; padding: 12px 12px 80px; }
 
-    .header { text-align: center; padding: 12px 0; }
-    .header h1 { font-size: 20px; color: var(--primary-dark); }
-
-    /* การ์ดสรุปยอด */
-    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .stat-card { background: var(--card); padding: 14px 10px; border-radius: 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
-    .stat-card small { font-size: 12px; color: var(--sub); font-weight: 600; display: block; margin-bottom: 4px; }
-    .stat-card .num { font-size: 18px; font-weight: 800; color: var(--primary-dark); }
-    .stat-card.profit .num { color: #ea580c; }
-
-    /* ปุ่มสแกนใหญ่พิเศษ */
-    .btn-big-scan {
-      width: 100%; padding: 18px; background: var(--scan); color: #fff;
-      border: none; border-radius: 14px; font-size: 18px; font-weight: bold;
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3); cursor: pointer; margin-bottom: 12px;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-    .btn-big-scan.active { background: var(--danger); }
 
-    #reader { width: 100%; border-radius: 14px; overflow: hidden; margin-bottom: 14px; display: none; background: #000; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 105px;
+      min-height: 100vh;
+    }
 
-    /* การ์ดฟอร์ม */
-    .card { background: var(--card); padding: 16px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 14px; border: 1px solid #e2e8f0; }
-    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
-    label { font-size: 13px; color: var(--sub); font-weight: 600; display: block; margin-top: 10px; margin-bottom: 4px; }
-    input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; background: #f8fafc; }
-    input:focus { outline: none; border-color: var(--primary); background: #fff; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px 16px;
+    }
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-live {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 16px 14px;
+      border-radius: 18px;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--primary);
+    }
+    .stat-card.profit::before {
+      background: var(--orange);
+    }
+    .stat-card small {
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 500;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .stat-card .num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .stat-card.profit .num {
+      color: #d97706;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Form Controls */
+    label {
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 500;
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      background: #f8fafc;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
 
     .btn-submit {
-      width: 100%; padding: 15px; background: var(--primary); color: #fff;
-      border: none; border-radius: 12px; font-size: 17px; font-weight: bold;
-      margin-top: 16px; cursor: pointer;
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 16px;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(16, 185, 129, 0.25);
+      transition: transform 0.1s;
     }
-    .btn-submit:disabled { background: #94a3b8; }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled { background: #94a3b8; box-shadow: none; }
 
-    /* รายการ */
-    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    /* List Items */
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
     .list-item:last-child { border-bottom: none; }
-    .btn-del { background: #fee2e2; color: var(--danger); border: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-
-    /* แถบเมนูด้านล่าง (Bottom Nav) */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
-      background: #fff; display: grid; grid-template-columns: 1fr 1fr 1fr;
-      border-top: 1px solid #e2e8f0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 100;
+    .item-name { font-weight: 600; font-size: 15px; color: var(--text); }
+    .item-meta { font-size: 12px; color: var(--sub); margin-top: 2px; }
+    .btn-del {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .nav-item { padding: 10px 4px; text-align: center; border: none; background: none; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer; }
-    .nav-item.active { color: var(--primary); }
-    .nav-item span { display: block; font-size: 20px; margin-bottom: 2px; }
 
-    .tab-page { display: none; }
+    /* Pages */
+    .tab-page { display: none; animation: fadeIn 0.2s ease; }
     .tab-page.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Floating Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr 1fr;
+      align-items: center;
+      padding: 8px 10px 14px;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -8px 25px rgba(15, 23, 42, 0.06);
+      z-index: 100;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      color: var(--sub);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 2px;
+    }
+    .nav-item.active {
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2;
+    }
+
+    /* ปุ่มสแกน QR / บาร์โค้ดเด่นกลางล่าง */
+    .scan-fab-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      top: -22px;
+    }
+    .scan-fab {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border: 4px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .scan-fab:active { transform: scale(0.92); }
+    .scan-fab svg {
+      width: 28px;
+      height: 28px;
+    }
+    .scan-fab-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #0369a1;
+      margin-top: 2px;
+    }
+
+    /* หน้าสแกนเต็มจอ (Scanner Overlay) */
+    .scanner-overlay {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .scanner-overlay.open { display: flex; }
+    .scanner-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      color: #fff;
+    }
+    .scanner-header h2 { font-size: 18px; font-weight: 600; }
+    .btn-close-scan {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .scanner-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px 40px;
+    }
+    #reader {
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid #38bdf8;
+      background: #000;
+    }
+    .scanner-hint {
+      color: #cbd5e1;
+      font-size: 14px;
+      margin-top: 18px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
 
+  <!-- Header -->
   <div class="header">
     <h1>🛍️ ร้านค้าแม่จ๋า POS</h1>
+    <span class="badge-live">● ออนไลน์</span>
   </div>
 
-  <!-- แท็บ 1: หน้าร้าน (ขายของ) -->
+  <!-- แท็บ 1: หน้าร้าน -->
   <div id="tab-sell" class="tab-page active">
     <div class="summary-grid">
       <div class="stat-card">
@@ -95,15 +356,10 @@
       </div>
     </div>
 
-    <!-- ปุ่มสแกนใหญ่ -->
-    <button type="button" class="btn-big-scan" id="btnScan" onclick="toggleScanner()">
-      📷 กดเพื่อสแกนบาร์โค้ด
-    </button>
-    <div id="reader"></div>
-
     <div class="card">
       <div class="card-title">📝 บันทึกการขาย</div>
-      <label>บาร์โค้ด (สแกนหรือพิมพ์เอง)</label>
+      
+      <label>บาร์โค้ด (สแกนจากปุ่มด้านล่าง หรือพิมพ์เอง)</label>
       <input type="text" id="sellBarcode" placeholder="รหัสบาร์โค้ด" oninput="autoFillProduct(this.value)">
 
       <label>ชื่อสินค้า</label>
@@ -158,22 +414,60 @@
       </div>
     </div>
     <div class="card">
-      <div class="card-title">📋 รายละเอียด</div>
+      <div class="card-title">📋 รายละเอียดการขาย</div>
       <div id="historyList">เลือกวันที่เพื่อดูข้อมูล</div>
     </div>
   </div>
 
-  <!-- แถบเมนูด้านล่าง -->
+  <!-- หน้าสแกนเต็มจอ -->
+  <div id="scannerOverlay" class="scanner-overlay">
+    <div class="scanner-header">
+      <h2>📷 สแกนบาร์โค้ด / QR</h2>
+      <button type="button" class="btn-close-scan" onclick="closeScanner()">✕</button>
+    </div>
+    <div class="scanner-body">
+      <div id="reader"></div>
+      <p class="scanner-hint">เล็งบาร์โค้ดหรือ QR Code ให้อยู่ในกรอบสีฟ้า<br>ระบบจะดึงข้อมูลสินค้าให้อัตโนมัติครับ</p>
+    </div>
+  </div>
+
+  <!-- แถบเมนูด้านล่างพร้อมปุ่มสแกนเด่นตรงกลาง -->
   <div class="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('sell', this)"><span>🏪</span>หน้าร้าน</button>
-    <button class="nav-item" onclick="switchTab('stock', this)"><span>📦</span>คลังสินค้า</button>
-    <button class="nav-item" onclick="switchTab('history', this)"><span>📅</span>ประวัติ</button>
+    <button class="nav-item active" id="nav-sell" onclick="switchTab('sell', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>หน้าร้าน</span>
+    </button>
+
+    <button class="nav-item" id="nav-stock" onclick="switchTab('stock', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+      <span>คลังสินค้า</span>
+    </button>
+
+    <!-- ปุ่มสแกน QR / บาร์โค้ด -->
+    <div class="scan-fab-wrapper">
+      <button type="button" class="scan-fab" onclick="openScanner()" aria-label="สแกนบาร์โค้ด">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+          <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+          <rect x="7" y="7" width="3" height="3"></rect>
+          <rect x="14" y="7" width="3" height="3"></rect>
+          <rect x="7" y="14" width="3" height="3"></rect>
+          <line x1="14" y1="14" x2="17" y2="17"></line>
+        </svg>
+      </button>
+      <span class="scan-fab-label">สแกน</span>
+    </div>
+
+    <button class="nav-item" id="nav-history" onclick="switchTab('history', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      <span>ประวัติ</span>
+    </button>
   </div>
 
 <script>
-  // ==========================================
-  // 🔑 ใส่ Supabase Key ของคุณตรงนี้ครับ
-  // ==========================================
+  // เชื่อมต่อ Supabase ของคุณเรียบร้อยแล้ว
   const SUPABASE_URL = 'https://sypcwvbndwsembozhbyp.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_YT6zGr6Azf_ZW75uirepYw_gONuW5fg';
 
@@ -182,89 +476,61 @@
   let html5QrCode = null;
   let isScanning = false;
 
-  // โหลดข้อมูลเริ่มต้น
   window.onload = () => {
     document.getElementById('historyDate').value = new Date().toISOString().split('T')[0];
-    if (SUPABASE_KEY.includes('ใส่_ANON')) {
-      alert('อย่าลืมนำ anon public key จาก Supabase มาวางในตัวแปร SUPABASE_KEY ก่อนใช้งานนะครับ');
-      return;
-    }
     loadAllData();
   };
 
   // สลับแท็บ
   function switchTab(tab, btn) {
-    if (isScanning) stopScanner();
     document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.add('active');
-    btn.classList.add('active');
+    if (btn) btn.classList.add('active');
     if (tab === 'history') loadHistory();
   }
 
-  // เปิด/ปิดกล้องสแกนบาร์โค้ด
-  function toggleScanner() {
-    if (isScanning) {
-      stopScanner();
-    } else {
-      startScanner();
-    }
-  }
-
-  function startScanner() {
-    const readerDiv = document.getElementById('reader');
-    const btnScan = document.getElementById('btnScan');
-    readerDiv.style.display = 'block';
-    btnScan.classList.add('active');
-    btnScan.innerText = '⏹️ ปิดกล้องสแกน';
-
+  // เปิดหน้าสแกนเต็มจอ
+  function openScanner() {
+    document.getElementById('scannerOverlay').classList.add('open');
     html5QrCode = new Html5Qrcode("reader");
     html5QrCode.start(
       { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 260, height: 150 } },
+      { fps: 10, qrbox: { width: 250, height: 180 } },
       (decodedText) => {
+        if (navigator.vibrate) navigator.vibrate(120);
         document.getElementById('sellBarcode').value = decodedText;
         autoFillProduct(decodedText);
-        stopScanner();
-        // เล่นเสียงบี๊บสั้นๆ หรือสั่นมือถือ (ถ้าเครื่องรองรับ)
-        if (navigator.vibrate) navigator.vibrate(100);
+        closeScanner();
+        // พาสลับกลับมาหน้าร้านอัตโนมัติพร้อมขาย
+        switchTab('sell', document.getElementById('nav-sell'));
       },
-      (err) => { /* กำลังสแกนหาบาร์โค้ด */ }
+      () => {}
     ).then(() => {
       isScanning = true;
-    }).catch((err) => {
-      readerDiv.style.display = 'none';
-      btnScan.classList.remove('active');
-      btnScan.innerText = '📷 กดเพื่อสแกนบาร์โค้ด';
-      alert('เปิดกล้องไม่ได้: กรุณาเปิดผ่านลิงก์ https:// บน Chrome/Safari และกดอนุญาตสิทธิ์กล้อง');
+    }).catch(() => {
+      closeScanner();
+      alert('ไม่สามารถเปิดกล้องได้: กรุณาเปิดผ่านลิงก์ https:// บน Chrome/Safari และกดอนุญาตสิทธิ์กล้องครับ');
     });
   }
 
-  function stopScanner() {
-    const readerDiv = document.getElementById('reader');
-    const btnScan = document.getElementById('btnScan');
-    if (html5QrCode) {
+  // ปิดหน้าสแกน
+  function closeScanner() {
+    document.getElementById('scannerOverlay').classList.remove('open');
+    if (html5QrCode && isScanning) {
       html5QrCode.stop().then(() => {
         html5QrCode.clear();
-        readerDiv.style.display = 'none';
-        btnScan.classList.remove('active');
-        btnScan.innerText = '📷 กดเพื่อสแกนบาร์โค้ด';
         isScanning = false;
-      }).catch(() => {
-        readerDiv.style.display = 'none';
-        isScanning = false;
-      });
+      }).catch(() => { isScanning = false; });
     }
   }
 
-  // ดึงข้อมูลสินค้าและยอดขายวันนี้จาก Supabase
+  // โหลดข้อมูลทั้งหมดจาก Supabase
   async function loadAllData() {
-    // 1. ดึงคลังสินค้า
     const { data: products } = await db.from('products').select('*');
     allProducts = products || [];
     renderStock();
 
-    // 2. ดึงยอดขายวันนี้
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
     const { data: sales } = await db
@@ -276,7 +542,7 @@
     renderTodaySales(sales || []);
   }
 
-  // ค้นหาสินค้าอัตโนมัติจากบาร์โค้ด
+  // ดึงข้อมูลสินค้าจากบาร์โค้ด
   function autoFillProduct(barcode) {
     const found = allProducts.find(p => p.barcode === barcode.trim());
     if (found) {
@@ -286,7 +552,7 @@
     }
   }
 
-  // ค้นหาสินค้าอัตโนมัติจากชื่อ
+  // ดึงข้อมูลสินค้าจากชื่อ
   function autoFillByName(name) {
     const found = allProducts.find(p => p.name === name.trim());
     if (found) {
@@ -296,7 +562,7 @@
     }
   }
 
-  // บันทึกการขาย (และเพิ่ม/ตัดสต็อกสินค้าอัตโนมัติ)
+  // บันทึกการขาย
   async function saveSale() {
     const barcode = document.getElementById('sellBarcode').value.trim() || ('NO-BC-' + Date.now());
     const name = document.getElementById('sellName').value.trim();
@@ -316,7 +582,6 @@
     const totalPrice = price * qty;
     const totalProfit = (price - cost) * qty;
 
-    // 1. บันทึกลงตาราง sales
     const { error: saleErr } = await db.from('sales').insert([{
       barcode, product_name: name, qty, total_price: totalPrice, total_profit: totalProfit
     }]);
@@ -328,7 +593,6 @@
       return;
     }
 
-    // 2. อัปเดตหรือเพิ่มเข้าตาราง products อัตโนมัติ
     const existing = allProducts.find(p => p.barcode === barcode);
     if (existing) {
       await db.from('products').update({
@@ -340,7 +604,6 @@
       }]);
     }
 
-    // ล้างช่องกรอกและโหลดข้อมูลใหม่
     document.getElementById('sellBarcode').value = '';
     document.getElementById('sellName').value = '';
     document.getElementById('sellPrice').value = '';
@@ -359,7 +622,7 @@
     loadAllData();
   }
 
-  // แสดงรายการขายวันนี้
+  // แสดงยอดขายวันนี้
   function renderTodaySales(sales) {
     let sumSales = 0, sumProfit = 0, html = '';
     sales.forEach(s => {
@@ -369,15 +632,15 @@
       html += `
         <div class="list-item">
           <div>
-            <b>${s.product_name}</b> <small style="color:#16a34a;">x${s.qty}</small> <small style="color:#94a3b8;">(${time})</small><br>
-            <small>ขาย: ${Number(s.total_price).toLocaleString()} กีบ | <span style="color:#ea580c;">กำไร: ${Number(s.total_profit).toLocaleString()}</span></small>
+            <div class="item-name">${s.product_name} <span style="color:var(--primary-dark);">x${s.qty}</span></div>
+            <div class="item-meta">${time} น. · ขาย ${Number(s.total_price).toLocaleString()} กีบ · <span style="color:#d97706;">กำไร ${Number(s.total_profit).toLocaleString()}</span></div>
           </div>
           <button class="btn-del" onclick="deleteSale(${s.id})">ลบ</button>
         </div>`;
     });
     document.getElementById('todaySales').innerText = sumSales.toLocaleString() + ' กีบ';
     document.getElementById('todayProfit').innerText = sumProfit.toLocaleString() + ' กีบ';
-    document.getElementById('todayList').innerHTML = html || '<p style="text-align:center;color:#94a3b8;">ยังไม่มีรายการขายวันนี้</p>';
+    document.getElementById('todayList').innerHTML = html || '<p style="text-align:center;color:#94a3b8;padding:12px 0;">ยังไม่มีรายการขายวันนี้</p>';
   }
 
   // แสดงคลังสินค้า
@@ -385,23 +648,23 @@
     let opts = '', html = '';
     allProducts.forEach(p => {
       opts += `<option value="${p.name}">`;
-      const color = (p.stock || 0) <= 5 ? '#dc2626' : '#16a34a';
+      const color = (p.stock || 0) <= 5 ? '#ef4444' : '#059669';
       html += `
         <div class="list-item">
           <div>
-            <b>${p.name}</b><br>
-            <small style="color:#64748b;">ขาย: ${Number(p.price).toLocaleString()} | ทุน: ${Number(p.cost).toLocaleString()}</small>
+            <div class="item-name">${p.name}</div>
+            <div class="item-meta">ขาย: ${Number(p.price).toLocaleString()} กีบ · ทุน: ${Number(p.cost).toLocaleString()} กีบ</div>
           </div>
-          <div style="text-align:right; font-weight:bold; color:${color};">
+          <div style="text-align:right; font-weight:700; color:${color};">
             คงเหลือ ${p.stock || 0}
           </div>
         </div>`;
     });
     document.getElementById('productListOptions').innerHTML = opts;
-    document.getElementById('stockList').innerHTML = html || '<p style="text-align:center;color:#94a3b8;">ยังไม่มีสินค้าในคลัง</p>';
+    document.getElementById('stockList').innerHTML = html || '<p style="text-align:center;color:#94a3b8;padding:12px 0;">ยังไม่มีสินค้าในคลัง</p>';
   }
 
-  // โหลดประวัติตามวันที่เลือก
+  // โหลดประวัติย้อนหลัง
   async function loadHistory() {
     const dateVal = document.getElementById('historyDate').value;
     if (!dateVal) return;
@@ -423,14 +686,14 @@
       html += `
         <div class="list-item">
           <div>
-            <b>${s.product_name}</b> <small>x${s.qty} (${time})</small><br>
-            <small>ขาย: ${Number(s.total_price).toLocaleString()} | กำไร: ${Number(s.total_profit).toLocaleString()}</small>
+            <div class="item-name">${s.product_name} <span style="color:var(--primary-dark);">x${s.qty}</span></div>
+            <div class="item-meta">${time} น. · ขาย ${Number(s.total_price).toLocaleString()} กีบ · กำไร ${Number(s.total_profit).toLocaleString()} กีบ</div>
           </div>
         </div>`;
     });
     document.getElementById('histSales').innerText = sumS.toLocaleString() + ' กีบ';
     document.getElementById('histProfit').innerText = sumP.toLocaleString() + ' กีบ';
-    document.getElementById('historyList').innerHTML = html || '<p style="text-align:center;color:#94a3b8;">ไม่มีรายการขายในวันนี้</p>';
+    document.getElementById('historyList').innerHTML = html || '<p style="text-align:center;color:#94a3b8;padding:12px 0;">ไม่มีรายการขายในวันนี้</p>';
   }
 </script>
 </body>
