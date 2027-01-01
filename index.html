@@ -109,6 +109,7 @@
       width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
       font-size: 15px; background: #f8fafc; color: var(--text); transition: all 0.2s;
     }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary-dark); }
     input:focus, select:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -122,57 +123,26 @@
       margin-top: 16px; cursor: pointer; box-shadow: 0 6px 15px rgba(16, 185, 129, 0.25);
     }
     .btn-submit.blue { background: linear-gradient(135deg, #0284c7, #0369a1); box-shadow: 0 6px 15px rgba(2, 132, 199, 0.25); }
+    .btn-submit.purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); box-shadow: 0 6px 15px rgba(124, 58, 237, 0.25); }
     .btn-submit:disabled { background: #94a3b8; box-shadow: none; }
 
     .search-input { margin-bottom: 10px; background: #f1f5f9; }
 
     /* แถบปุ่มหมวดหมู่ (Folder Chips) */
-    .cat-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 2px 2px 10px;
-      scrollbar-width: none;
-    }
+    .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: none; }
     .cat-bar::-webkit-scrollbar { display: none; }
     .cat-chip {
-      flex-shrink: 0;
-      padding: 7px 14px;
-      border-radius: 20px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      color: var(--sub);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
+      flex-shrink: 0; padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border);
+      background: #f8fafc; color: var(--sub); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
-    .cat-chip.active {
-      background: var(--primary-dark);
-      color: #fff;
-      border-color: var(--primary-dark);
-    }
+    .cat-chip.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
     .btn-cat-manage {
-      background: #f1f5f9;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
+      background: #f1f5f9; color: var(--text); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 10px 11px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
+    .btn-cat-manage.purple { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
 
-    .cat-tag {
-      display: inline-block;
-      background: #f1f5f9;
-      color: #475569;
-      font-size: 11px;
-      padding: 1px 7px;
-      border-radius: 8px;
-      margin-left: 4px;
-    }
+    .cat-tag { display: inline-block; background: #f1f5f9; color: #475569; font-size: 11px; padding: 1px 7px; border-radius: 8px; margin-left: 4px; }
 
     .list-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
     .list-item:last-child { border-bottom: none; }
@@ -218,10 +188,22 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 500; display: none; align-items: flex-end; justify-content: center; max-width: 480px; margin: 0 auto; }
     .modal-backdrop.open { display: flex; }
-    .modal-sheet { background: #fff; width: 100%; max-height: 88vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 20px 18px 28px; animation: slideUp 0.2s ease; }
+    .modal-sheet { background: #fff; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 20px 18px 28px; animation: slideUp 0.2s ease; }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .btn-close-modal { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+
+    .opt-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #f8fafc; border: 1px solid var(--border); padding: 10px 12px;
+      border-radius: 12px; margin-bottom: 8px; font-size: 14px; font-weight: 500;
+    }
+    .opt-left { display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0; color: var(--text); }
+    #summaryPreviewWrap {
+      margin-top: 12px; border: 1.5px solid var(--border); border-radius: 14px;
+      overflow: hidden; background: #f1f5f9; text-align: center;
+    }
+    #summaryPreviewImg { width: 100%; display: block; height: auto; }
 
     .scanner-overlay { position: fixed; inset: 0; background: #0f172a; z-index: 999; display: none; flex-direction: column; max-width: 480px; margin: 0 auto; }
     .scanner-overlay.open { display: flex; }
@@ -239,7 +221,7 @@
   <div id="toast" class="toast"></div>
 
   <div class="header">
-    <h1>🛍️ระบบวิเคราะห์ร้านค้า</h1>
+    <h1>🛍️ ระบบจัดการร้านค้า </h1>
     <span class="badge-live">● ออนไลน์</span>
   </div>
 
@@ -294,24 +276,24 @@
     </div>
   </div>
 
-  <!-- แท็บ 2: คลังสินค้า (หมวดหมู่ + เรียงลำดับ + ซ่อนฟอร์มเติมสต็อก) -->
+  <!-- แท็บ 2: คลังสินค้า (หมวดหมู่ + เรียงลำดับ + สร้างรูปใบสรุป) -->
   <div id="tab-stock" class="tab-page">
-    <div style="display:flex; gap:8px; margin-bottom:12px;">
-      <button type="button" class="btn-submit blue" style="margin-top:0; flex:1; padding:12px; font-size:15px;" onclick="openAddStockModal()">
-        ➕ เติมสต็อก / เพิ่มสินค้า
+    <div style="display:flex; gap:6px; margin-bottom:12px;">
+      <button type="button" class="btn-submit blue" style="margin-top:0; flex:1; padding:11px 8px; font-size:14px;" onclick="openAddStockModal()">
+        ➕ เติมสต็อก
       </button>
       <button type="button" class="btn-cat-manage" onclick="openCategoryModal()">
-        📁 หมวดหมู่
+        📁 หมวด
+      </button>
+      <button type="button" class="btn-cat-manage purple" onclick="openSummaryImageModal()">
+        📸 สรุปรูป
       </button>
     </div>
 
     <div class="card" style="padding:14px;">
-      <!-- แถบโฟลเดอร์หมวดหมู่ -->
       <div id="categoryChips" class="cat-bar"></div>
-
       <input type="text" id="stockSearch" class="search-input" placeholder="🔍 ค้นหาชื่อสินค้า หรือบาร์โค้ด..." oninput="renderStock()">
 
-      <!-- แถบกรองสถานะ + เรียงลำดับ -->
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px; align-items:center;">
         <div class="sub-tabs" style="margin-bottom:0;">
           <button type="button" class="sub-tab-btn active" id="filter-all" onclick="setStockFilter('all')" style="font-size:12px; padding:7px 4px;">ทั้งหมด (<span id="countAll">0</span>)</button>
@@ -388,7 +370,49 @@
     </div>
   </div>
 
-  <!-- Modal จัดการหมวดหมู่ (เพิ่ม / แก้ไขชื่อ / ลบ) -->
+  <!-- Modal สร้างรูปภาพใบสรุปสต็อก -->
+  <div id="summaryImageModal" class="modal-backdrop" onclick="if(event.target===this) closeSummaryImageModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>📸 สร้างรูปใบสรุปสต็อก</h3>
+        <button type="button" class="btn-close-modal" onclick="closeSummaryImageModal()">✕</button>
+      </div>
+
+      <div class="opt-row">
+        <label class="opt-left">
+          <input type="checkbox" id="optRestock" checked onchange="generateSummaryImage()">
+          <span>⚠️ สินค้าที่ต้องเติม (คงเหลือ ≤)</span>
+        </label>
+        <input type="number" id="optThreshold" value="5" min="0" max="999" onchange="generateSummaryImage()" style="width:68px; padding:6px 8px; text-align:center; font-size:14px;">
+      </div>
+
+      <div class="opt-row">
+        <label class="opt-left">
+          <input type="checkbox" id="optTodaySold" checked onchange="generateSummaryImage()">
+          <span>🔥 สรุปของที่ขายไปวันนี้</span>
+        </label>
+      </div>
+
+      <div class="opt-row">
+        <label class="opt-left">
+          <input type="checkbox" id="optAllStock" onchange="generateSummaryImage()">
+          <span>📦 สินค้าทั้งหมด (แยกตามหมวดหมู่)</span>
+        </label>
+      </div>
+
+      <div id="summaryPreviewWrap">
+        <img id="summaryPreviewImg" alt="ตัวอย่างใบสรุปสต็อก">
+      </div>
+      <canvas id="summaryCanvas" style="display:none;"></canvas>
+
+      <div class="row" style="margin-top:12px;">
+        <button type="button" class="btn-submit purple" style="margin-top:0; padding:12px; font-size:14px;" onclick="downloadSummaryImage()">💾 บันทึกรูป</button>
+        <button type="button" class="btn-submit blue" style="margin-top:0; padding:12px; font-size:14px;" onclick="shareSummaryImage()">📤 แชร์รูป</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal จัดการหมวดหมู่ -->
   <div id="categoryModal" class="modal-backdrop" onclick="if(event.target===this) closeCategoryModal()">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -451,7 +475,7 @@
     </div>
   </div>
 
-  <!-- Modal เติมสต็อกด่วนจากรายการ (แก้หมวด/ราคาได้ด้วย) -->
+  <!-- Modal เติมสต็อกด่วนจากรายการ -->
   <div id="restockModal" class="modal-backdrop" onclick="if(event.target===this) closeRestockModal()">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -537,7 +561,8 @@
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let allProducts = [];
   let allCategories = [];
-  let selectedCategory = 'ALL'; // 'ALL' | 'NONE' | CategoryID
+  let todaySalesData = [];
+  let selectedCategory = 'ALL';
   let html5QrCode = null;
   let isScanning = false;
   let scanMode = 'sell';
@@ -583,17 +608,16 @@
     else loadHistory();
   }
 
-  function openAddStockModal() {
-    populateCategorySelects();
-    document.getElementById('addStockModal').classList.add('open');
-  }
+  function openAddStockModal() { populateCategorySelects(); document.getElementById('addStockModal').classList.add('open'); }
   function closeAddStockModal() { document.getElementById('addStockModal').classList.remove('open'); }
-
-  function openCategoryModal() {
-    renderCategoryManageList();
-    document.getElementById('categoryModal').classList.add('open');
-  }
+  function openCategoryModal() { renderCategoryManageList(); document.getElementById('categoryModal').classList.add('open'); }
   function closeCategoryModal() { document.getElementById('categoryModal').classList.remove('open'); }
+
+  function openSummaryImageModal() {
+    document.getElementById('summaryImageModal').classList.add('open');
+    generateSummaryImage();
+  }
+  function closeSummaryImageModal() { document.getElementById('summaryImageModal').classList.remove('open'); }
 
   function setStockFilter(mode) {
     stockFilterMode = mode;
@@ -668,10 +692,254 @@
       .gte('created_at', todayStart.toISOString())
       .order('created_at', { ascending: false });
 
-    renderTodaySales(sales || []);
+    todaySalesData = sales || [];
+    renderTodaySales(todaySalesData);
   }
 
-  // จัดการหมวดหมู่ (เพิ่ม / แก้ไขชื่อ / ลบ)
+  // 📸 วาดรูปภาพใบสรุปสต็อกด้วย HTML Canvas
+  function generateSummaryImage() {
+    const showRestock = document.getElementById('optRestock').checked;
+    const threshold = Math.max(0, Number(document.getElementById('optThreshold').value) || 0);
+    const showSold = document.getElementById('optTodaySold').checked;
+    const showAll = document.getElementById('optAllStock').checked;
+
+    const restockItems = allProducts
+      .filter(p => (Number(p.stock) || 0) <= threshold)
+      .sort((a, b) => (Number(a.stock) || 0) - (Number(b.stock) || 0));
+
+    const soldMap = {};
+    let totalSoldQty = 0;
+    todaySalesData.forEach(s => {
+      const k = s.product_name || 'ไม่ระบุชื่อ';
+      const q = Number(s.qty) || 1;
+      soldMap[k] = (soldMap[k] || 0) + q;
+      totalSoldQty += q;
+    });
+    const soldList = Object.entries(soldMap).sort((a, b) => b[1] - a[1]);
+
+    const catMap = {};
+    allCategories.forEach(c => { catMap[String(c.CategoryID)] = c.CategoryName; });
+
+    // คำนวณความสูงของรูปภาพอัตโนมัติ
+    const W = 720;
+    const PAD = 36;
+    const LINE = 36;
+    let H = 195; // ส่วนหัว + การ์ดสรุป
+
+    if (showRestock) H += 68 + Math.max(1, restockItems.length) * LINE + 22;
+    if (showSold) H += 68 + Math.max(1, soldList.length) * LINE + 22;
+    if (showAll) {
+      const groups = {};
+      allProducts.forEach(p => {
+        const gName = p.CategoryID && catMap[String(p.CategoryID)] ? catMap[String(p.CategoryID)] : 'ยังไม่จัดหมวดหมู่';
+        if (!groups[gName]) groups[gName] = [];
+        groups[gName].push(p);
+      });
+      H += 64;
+      Object.values(groups).forEach(arr => { H += 38 + arr.length * 32 + 12; });
+      H += 14;
+    }
+    H += 54; // ท้ายกระดาษ
+
+    const canvas = document.getElementById('summaryCanvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // พื้นหลังสีขาวนวล
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, W, H);
+
+    // แถบหัวกระดาษ
+    const grad = ctx.createLinearGradient(0, 0, W, 110);
+    grad.addColorStop(0, '#059669');
+    grad.addColorStop(1, '#0284c7');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, 108);
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+    const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 30px "Prompt", sans-serif';
+    ctx.fillText('🛍️ ใบสรุปสต็อก · ร้านค้าแม่จ๋า POS', PAD, 54);
+    ctx.font = '400 18px "Prompt", sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillText(`ข้อมูล ณ วันที่ ${dateStr} เวลา ${timeStr} น.`, PAD, 86);
+
+    // การ์ดสรุป 3 ช่อง
+    let y = 126;
+    const boxW = (W - PAD * 2 - 20) / 3;
+    const drawMiniStat = (x, label, val, color) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      roundRect(ctx, x, y, boxW, 56, 12, true, true);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 14px "Prompt", sans-serif';
+      ctx.fillText(label, x + 14, y + 22);
+      ctx.fillStyle = color;
+      ctx.font = '700 20px "Prompt", sans-serif';
+      ctx.fillText(val, x + 14, y + 46);
+    };
+    drawMiniStat(PAD, 'สินค้าทั้งหมด', `${allProducts.length} รายการ`, '#0f172a');
+    drawMiniStat(PAD + boxW + 10, `ต้องเติม (≤${threshold})`, `${restockItems.length} รายการ`, restockItems.length > 0 ? '#dc2626' : '#059669');
+    drawMiniStat(PAD + (boxW + 10) * 2, 'ขายไปวันนี้', `${totalSoldQty} ชิ้น`, '#0369a1');
+    y += 74;
+
+    const drawSectionHeader = (title, bg, fg) => {
+      ctx.fillStyle = bg;
+      roundRect(ctx, PAD, y, W - PAD * 2, 42, 10, true, false);
+      ctx.fillStyle = fg;
+      ctx.font = '700 19px "Prompt", sans-serif';
+      ctx.fillText(title, PAD + 14, y + 28);
+      y += 54;
+    };
+
+    // ส่วนที่ 1: สินค้าที่ต้องเติม
+    if (showRestock) {
+      drawSectionHeader(`⚠️ สินค้าที่ต้องสั่งเติม (คงเหลือ ≤ ${threshold} ชิ้น)`, '#fee2e2', '#991b1b');
+      if (restockItems.length === 0) {
+        ctx.fillStyle = '#059669';
+        ctx.font = '500 17px "Prompt", sans-serif';
+        ctx.fillText('✅ ไม่มีสินค้าใกล้หมดหรือติดลบครับ', PAD + 12, y + 18);
+        y += LINE;
+      } else {
+        restockItems.forEach((p, idx) => {
+          const stk = Number(p.stock) || 0;
+          ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f1f5f9';
+          ctx.fillRect(PAD, y - 6, W - PAD * 2, LINE);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '500 17px "Prompt", sans-serif';
+          const nm = (p.name || '').length > 26 ? p.name.slice(0, 26) + '…' : (p.name || '');
+          ctx.fillText(`${idx + 1}. ${nm}`, PAD + 12, y + 18);
+
+          ctx.fillStyle = stk <= 0 ? '#dc2626' : '#d97706';
+          ctx.font = '700 17px "Prompt", sans-serif';
+          const rightTxt = `เหลือ ${stk} ชิ้น  |  เติม: _____`;
+          ctx.textAlign = 'right';
+          ctx.fillText(rightTxt, W - PAD - 12, y + 18);
+          ctx.textAlign = 'left';
+          y += LINE;
+        });
+      }
+      y += 20;
+    }
+
+    // ส่วนที่ 2: ขายอะไรไปบ้างวันนี้
+    if (showSold) {
+      drawSectionHeader(`🔥 สรุปของที่ขายไปวันนี้ (${totalSoldQty} ชิ้น)`, '#e0f2fe', '#075985');
+      if (soldList.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 17px "Prompt", sans-serif';
+        ctx.fillText('ยังไม่มีรายการขายวันนี้ครับ', PAD + 12, y + 18);
+        y += LINE;
+      } else {
+        soldList.forEach(([name, qty], idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f1f5f9';
+          ctx.fillRect(PAD, y - 6, W - PAD * 2, LINE);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '500 17px "Prompt", sans-serif';
+          const nm = name.length > 32 ? name.slice(0, 32) + '…' : name;
+          ctx.fillText(`${idx + 1}. ${nm}`, PAD + 12, y + 18);
+
+          ctx.fillStyle = '#0369a1';
+          ctx.font = '700 17px "Prompt", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`ขายได้ ${qty} ชิ้น`, W - PAD - 12, y + 18);
+          ctx.textAlign = 'left';
+          y += LINE;
+        });
+      }
+      y += 20;
+    }
+
+    // ส่วนที่ 3: สินค้าทั้งหมดแยกตามหมวดหมู่
+    if (showAll) {
+      drawSectionHeader('📦 รายการสินค้าทั้งหมดในคลัง (แยกตามหมวด)', '#dcfce7', '#166534');
+      const groups = {};
+      allProducts.forEach(p => {
+        const gName = p.CategoryID && catMap[String(p.CategoryID)] ? catMap[String(p.CategoryID)] : 'ยังไม่จัดหมวดหมู่';
+        if (!groups[gName]) groups[gName] = [];
+        groups[gName].push(p);
+      });
+      Object.entries(groups).forEach(([gName, arr]) => {
+        arr.sort((a, b) => (a.name || '').localeCompare(b.name || '', ['lo', 'th', 'en']));
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(PAD, y - 2, W - PAD * 2, 32);
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '700 16px "Prompt", sans-serif';
+        ctx.fillText(`📁 ${gName} (${arr.length})`, PAD + 10, y + 20);
+        y += 36;
+
+        arr.forEach(p => {
+          const stk = Number(p.stock) || 0;
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '400 16px "Prompt", sans-serif';
+          const nm = (p.name || '').length > 28 ? p.name.slice(0, 28) + '…' : (p.name || '');
+          ctx.fillText(`• ${nm}`, PAD + 14, y + 18);
+
+          ctx.fillStyle = stk <= 0 ? '#dc2626' : '#059669';
+          ctx.font = '600 16px "Prompt", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${Number(p.price || 0).toLocaleString()} กีบ  |  เหลือ ${stk}`, W - PAD - 12, y + 18);
+          ctx.textAlign = 'left';
+          y += 32;
+        });
+        y += 10;
+      });
+    }
+
+    // ท้ายกระดาษ
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '400 14px "Prompt", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('สร้างอัตโนมัติจากระบบร้านค้าแม่จ๋า POS', W / 2, H - 20);
+    ctx.textAlign = 'left';
+
+    document.getElementById('summaryPreviewImg').src = canvas.toDataURL('image/png');
+  }
+
+  function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) ctx.fill();
+    if (stroke) ctx.stroke();
+  }
+
+  function downloadSummaryImage() {
+    const canvas = document.getElementById('summaryCanvas');
+    const link = document.createElement('a');
+    const d = new Date().toISOString().split('T')[0];
+    link.download = `stock-summary-${d}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('💾 บันทึกรูปใบสรุปแล้วครับ');
+  }
+
+  async function shareSummaryImage() {
+    const canvas = document.getElementById('summaryCanvas');
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const d = new Date().toISOString().split('T')[0];
+      const file = new File([blob], `stock-summary-${d}.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'ใบสรุปสต็อก ร้านค้าแม่จ๋า POS' });
+        } catch (e) {}
+      } else {
+        downloadSummaryImage();
+      }
+    }, 'image/png');
+  }
+
+  // จัดการหมวดหมู่
   function renderCategoryChips() {
     let html = `<button type="button" class="cat-chip ${selectedCategory === 'ALL' ? 'active' : ''}" onclick="selectCategoryChip('ALL')">ทั้งหมด</button>`;
     html += `<button type="button" class="cat-chip ${selectedCategory === 'NONE' ? 'active' : ''}" onclick="selectCategoryChip('NONE')">ยังไม่จัดหมวด</button>`;
@@ -684,9 +952,7 @@
 
   function populateCategorySelects() {
     let opts = `<option value="">— ยังไม่จัดหมวดหมู่ —</option>`;
-    allCategories.forEach(c => {
-      opts += `<option value="${c.CategoryID}">${c.CategoryName}</option>`;
-    });
+    allCategories.forEach(c => { opts += `<option value="${c.CategoryID}">${c.CategoryName}</option>`; });
     document.getElementById('newStockCategory').innerHTML = opts;
     document.getElementById('modalCategory').innerHTML = opts;
   }
