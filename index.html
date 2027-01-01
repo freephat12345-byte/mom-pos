@@ -75,6 +75,7 @@
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
       margin-bottom: 14px;
       border: 1px solid rgba(226, 232, 240, 0.8);
+      scroll-margin-bottom: 115px;
     }
     .card-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
 
@@ -123,6 +124,7 @@
       color: #fff; border: none; border-radius: 16px; font-size: 16px; font-weight: 600;
       margin-top: 16px; cursor: pointer; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
       transition: transform 0.1s;
+      scroll-margin-bottom: 115px;
     }
     .btn-submit:active { transform: scale(0.98); }
     .btn-submit.blue { background: linear-gradient(135deg, #0284c7, #0369a1); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28); }
@@ -333,7 +335,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="sellFormCard">
       <div class="card-title">📝 บันทึกการขาย</div>
 
       <label>บาร์โค้ด (สแกนจากปุ่มด้านล่าง หรือพิมพ์เอง)</label>
@@ -779,6 +781,11 @@
           document.getElementById('sellBarcode').value = decodedText;
           autoFillProduct(decodedText);
           switchTab('sell', document.getElementById('nav-sell'));
+          // เลื่อนหน้าจอให้เห็นฟอร์มขายและปุ่ม "ยืนยันการขาย" พอดีไม่โดนแถบเมนูด้านล่างบัง
+          setTimeout(() => {
+            const btn = document.getElementById('btnSaveSale');
+            if (btn) btn.scrollIntoView({ behavior: 'smooth', block: 'end' });
+          }, 180);
         }
       },
       () => {}
