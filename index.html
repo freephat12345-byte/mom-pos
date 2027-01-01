@@ -383,7 +383,7 @@
         📁 หมวด
       </button>
       <button type="button" class="btn-cat-manage purple" onclick="openSummaryImageModal()">
-        📸 สรุปรูป
+        🖨️ พิมพ์ใบสรุป
       </button>
     </div>
 
@@ -471,7 +471,7 @@
   <div id="summaryImageModal" class="modal-backdrop" onclick="if(event.target===this) closeSummaryImageModal()">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>📸 สร้างรูปใบสรุปสต็อก</h3>
+        <h3>🖨️ พิมพ์ใบสรุปสต็อก</h3>
         <button type="button" class="btn-close-modal" onclick="closeSummaryImageModal()">✕</button>
       </div>
 
@@ -501,6 +501,21 @@
             <div class="opt-desc">แสดงรายการและจำนวนชิ้นที่ขายได้ทั้งหมดของวันนี้</div>
           </div>
         </label>
+      </div>
+
+      <!-- ✅ ตัวเลือกใหม่: สรุปยอดขายเดือนนี้แบบละเอียด (ติ๊กเลือกได้อิสระ) -->
+      <div class="opt-card" id="cardMonthSold">
+        <label class="opt-top">
+          <input type="checkbox" id="optMonthSold" onchange="toggleOptCard('cardMonthSold', this.checked); handleMonthSummaryToggle()">
+          <div>
+            <div class="opt-title">📊 สรุปยอดขายเดือนนี้ (แบบละเอียด)</div>
+            <div class="opt-desc">แสดงยอดขายรวม กำไรสุทธิ และรายการสินค้าที่ขายได้ทั้งเดือนเรียงตามตัวขายดี</div>
+          </div>
+        </label>
+        <div class="threshold-control" id="monthPickerWrap" style="display:none;">
+          <span class="threshold-label">เลือกเดือนที่ต้องการสรุป:</span>
+          <input type="month" id="optSummaryMonth" style="width:auto; padding:7px 10px; font-size:13px; border-radius:10px; background:#fff;" onchange="loadMonthDataForSummary()">
+        </div>
       </div>
 
       <div class="opt-card" id="cardAllStock">
@@ -675,6 +690,7 @@
   let allProducts = [];
   let allCategories = [];
   let todaySalesData = [];
+  let monthSalesData = []; // เก็บข้อมูลรายเดือนสำหรับใบสรุป
   let selectedCategory = 'ALL';
   let html5QrCode = null;
   let isScanning = false;
@@ -683,8 +699,10 @@
 
   window.onload = () => {
     const now = new Date();
+    const monthStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     document.getElementById('historyDate').value = now.toISOString().split('T')[0];
-    document.getElementById('historyMonth').value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    document.getElementById('historyMonth').value = monthStr;
+    document.getElementById('optSummaryMonth').value = monthStr;
     loadAllData();
   };
 
@@ -714,6 +732,35 @@
     if (cardId === 'cardRestock') {
       document.getElementById('thresholdWrap').style.display = isChecked ? 'flex' : 'none';
     }
+    if (cardId === 'cardMonthSold') {
+      document.getElementById('monthPickerWrap').style.display = isChecked ? 'flex' : 'none';
+    }
+  }
+
+  async function handleMonthSummaryToggle() {
+    const isChecked = document.getElementById('optMonthSold').checked;
+    if (isChecked) {
+      await loadMonthDataForSummary();
+    } else {
+      generateSummaryImage();
+    }
+  }
+
+  async function loadMonthDataForSummary() {
+    const mVal = document.getElementById('optSummaryMonth').value;
+    if (!mVal) return;
+    const [year, month] = mVal.split('-').map(Number);
+    const start = new Date(year, month - 1, 1, 0, 0, 0);
+    const end = new Date(year, month, 0, 23, 59, 59);
+
+    const { data: sales } = await db
+      .from('sales')
+      .select('*')
+      .gte('created_at', start.toISOString())
+      .lte('created_at', end.toISOString());
+
+    monthSalesData = sales || [];
+    generateSummaryImage();
   }
 
   function switchTab(tab, btn) {
@@ -741,9 +788,13 @@
   function openCategoryModal() { renderCategoryManageList(); document.getElementById('categoryModal').classList.add('open'); }
   function closeCategoryModal() { document.getElementById('categoryModal').classList.remove('open'); }
 
-  function openSummaryImageModal() {
+  async function openSummaryImageModal() {
     document.getElementById('summaryImageModal').classList.add('open');
-    generateSummaryImage();
+    if (document.getElementById('optMonthSold').checked) {
+      await loadMonthDataForSummary();
+    } else {
+      generateSummaryImage();
+    }
   }
   function closeSummaryImageModal() { document.getElementById('summaryImageModal').classList.remove('open'); }
 
@@ -781,7 +832,6 @@
           document.getElementById('sellBarcode').value = decodedText;
           autoFillProduct(decodedText);
           switchTab('sell', document.getElementById('nav-sell'));
-          // เลื่อนหน้าจอให้เห็นฟอร์มขายและปุ่ม "ยืนยันการขาย" พอดีไม่โดนแถบเมนูด้านล่างบัง
           setTimeout(() => {
             const btn = document.getElementById('btnSaveSale');
             if (btn) btn.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -834,6 +884,7 @@
     const showRestock = document.getElementById('optRestock').checked;
     const threshold = Math.max(0, Number(document.getElementById('optThreshold').value) || 0);
     const showSold = document.getElementById('optTodaySold').checked;
+    const showMonth = document.getElementById('optMonthSold').checked;
     const showAll = document.getElementById('optAllStock').checked;
 
     const restockItems = allProducts
@@ -850,6 +901,30 @@
     });
     const soldList = Object.entries(soldMap).sort((a, b) => b[1] - a[1]);
 
+    // เตรียมข้อมูลรายเดือน (เมื่อติ๊กเลือก)
+    let mTotalSales = 0, mTotalProfit = 0, mTotalQty = 0;
+    const mMap = {};
+    monthSalesData.forEach(s => {
+      const k = s.product_name || 'ไม่ระบุชื่อ';
+      const q = Number(s.qty) || 1;
+      const pr = Number(s.total_price) || 0;
+      const pf = Number(s.total_profit) || 0;
+      mTotalSales += pr;
+      mTotalProfit += pf;
+      mTotalQty += q;
+      if (!mMap[k]) mMap[k] = { name: k, qty: 0, sales: 0, profit: 0 };
+      mMap[k].qty += q;
+      mMap[k].sales += pr;
+      mMap[k].profit += pf;
+    });
+    const mList = Object.values(mMap).sort((a, b) => b.qty - a.qty);
+    const mVal = document.getElementById('optSummaryMonth').value || '';
+    let monthLabel = mVal;
+    if (mVal.includes('-')) {
+      const [yy, mm] = mVal.split('-').map(Number);
+      monthLabel = new Date(yy, mm - 1, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+    }
+
     const catMap = {};
     allCategories.forEach(c => { catMap[String(c.CategoryID)] = c.CategoryName; });
 
@@ -860,6 +935,7 @@
 
     if (showRestock) H += 68 + Math.max(1, restockItems.length) * LINE + 22;
     if (showSold) H += 68 + Math.max(1, soldList.length) * LINE + 22;
+    if (showMonth) H += 68 + 64 + Math.max(1, mList.length) * 40 + 24;
     if (showAll) {
       const groups = {};
       allProducts.forEach(p => {
@@ -980,6 +1056,52 @@
         });
       }
       y += 20;
+    }
+
+    // ✅ ส่วนใหม่: วาดสรุปยอดขายรายเดือนแบบละเอียด
+    if (showMonth) {
+      drawSectionHeader(`📊 สรุปยอดขายเดือน ${monthLabel} (${mTotalQty.toLocaleString()} ชิ้น)`, '#ede9fe', '#5b21b6');
+
+      const margin = mTotalSales > 0 ? ((mTotalProfit / mTotalSales) * 100).toFixed(1) : '0.0';
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#ddd6fe';
+      ctx.lineWidth = 2;
+      roundRect(ctx, PAD, y - 4, W - PAD * 2, 54, 10, true, true);
+      ctx.fillStyle = '#0369a1';
+      ctx.font = '700 17px "Prompt", sans-serif';
+      ctx.fillText(`ยอดขาย: ${mTotalSales.toLocaleString()} กีบ`, PAD + 14, y + 29);
+      ctx.fillStyle = '#6d28d9';
+      ctx.textAlign = 'center';
+      ctx.fillText(`กำไร: ${mTotalProfit.toLocaleString()} กีบ`, W / 2, y + 29);
+      ctx.fillStyle = '#059669';
+      ctx.textAlign = 'right';
+      ctx.fillText(`มาร์จิน ${margin}%`, W - PAD - 14, y + 29);
+      ctx.textAlign = 'left';
+      y += 64;
+
+      if (mList.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 17px "Prompt", sans-serif';
+        ctx.fillText('ยังไม่มีรายการขายในเดือนนี้ครับ', PAD + 12, y + 18);
+        y += 40;
+      } else {
+        mList.forEach((item, idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f5f3ff';
+          ctx.fillRect(PAD, y - 6, W - PAD * 2, 40);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '600 16px "Prompt", sans-serif';
+          const nm = item.name.length > 22 ? item.name.slice(0, 22) + '…' : item.name;
+          ctx.fillText(`${idx + 1}. ${nm}`, PAD + 12, y + 20);
+
+          ctx.fillStyle = '#0369a1';
+          ctx.font = '700 15px "Prompt", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${item.qty} ชิ้น  |  ${item.sales.toLocaleString()} กีบ  (กำไร +${item.profit.toLocaleString()})`, W - PAD - 12, y + 20);
+          ctx.textAlign = 'left';
+          y += 40;
+        });
+      }
+      y += 22;
     }
 
     if (showAll) {
