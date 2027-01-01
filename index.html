@@ -20,7 +20,7 @@
       --danger: #ef4444;
       --orange: #f59e0b;
       --purple: #7c3aed;
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
       --sub: #64748b;
@@ -40,21 +40,21 @@
       color: var(--text);
       max-width: 480px;
       margin: 0 auto;
-      padding: 14px 14px 115px;
+      padding: 14px 14px 118px;
       min-height: 100vh;
     }
 
     .header { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px 16px; }
-    .header h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .badge-live { background: #dcfce7; color: #166534; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+    .header h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: #0f172a; }
+    .badge-live { background: #dcfce7; color: #166534; font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 20px; border: 1px solid #bbf7d0; }
 
     .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .stat-card {
       background: var(--card);
-      padding: 15px 14px;
-      border-radius: 18px;
-      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
-      border: 1px solid var(--border);
+      padding: 16px 14px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(226, 232, 240, 0.8);
       position: relative;
       overflow: hidden;
     }
@@ -71,17 +71,17 @@
     .card {
       background: var(--card);
       padding: 18px;
-      border-radius: 20px;
-      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+      border-radius: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
       margin-bottom: 14px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(226, 232, 240, 0.8);
     }
     .card-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
 
     .insight-box {
       background: linear-gradient(135deg, #eff6ff, #f5f3ff);
       border: 1px solid #c7d2fe;
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 15px 16px;
       margin-bottom: 14px;
     }
@@ -100,33 +100,36 @@
     .rank-bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #10b981); border-radius: 10px; }
     .rank-meta { font-size: 12px; color: var(--sub); margin-top: 4px; display: flex; justify-content: space-between; }
 
-    .smart-badge { display: none; margin-top: 8px; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 500; }
+    .smart-badge { display: none; margin-top: 8px; padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; }
     .smart-badge.found { display: block; background: #dcfce7; color: #166534; }
     .smart-badge.low { display: block; background: #fee2e2; color: #b91c1c; }
 
     label { font-size: 12px; color: var(--sub); font-weight: 500; display: block; margin-top: 10px; margin-bottom: 4px; }
     input, select {
-      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 14px;
       font-size: 15px; background: #f8fafc; color: var(--text); transition: all 0.2s;
     }
-    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary-dark); }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary-dark); cursor: pointer; }
     input:focus, select:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .qty-stepper { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; }
-    .btn-step { height: 46px; border-radius: 12px; border: 1.5px solid var(--border); background: #f1f5f9; font-size: 20px; font-weight: 700; color: var(--text); cursor: pointer; }
+    .qty-stepper { display: grid; grid-template-columns: 50px 1fr 50px; gap: 8px; align-items: center; }
+    .btn-step { height: 48px; border-radius: 14px; border: 1.5px solid var(--border); background: #f1f5f9; font-size: 22px; font-weight: 700; color: var(--text); cursor: pointer; transition: background 0.15s; }
+    .btn-step:active { background: #e2e8f0; }
     .qty-stepper input { text-align: center; font-weight: 700; font-size: 17px; }
 
     .btn-submit {
       width: 100%; padding: 15px; background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 600;
-      margin-top: 16px; cursor: pointer; box-shadow: 0 6px 15px rgba(16, 185, 129, 0.25);
+      color: #fff; border: none; border-radius: 16px; font-size: 16px; font-weight: 600;
+      margin-top: 16px; cursor: pointer; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+      transition: transform 0.1s;
     }
-    .btn-submit.blue { background: linear-gradient(135deg, #0284c7, #0369a1); box-shadow: 0 6px 15px rgba(2, 132, 199, 0.25); }
-    .btn-submit.purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); box-shadow: 0 6px 15px rgba(124, 58, 237, 0.25); }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit.blue { background: linear-gradient(135deg, #0284c7, #0369a1); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28); }
+    .btn-submit.purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28); }
     .btn-submit:disabled { background: #94a3b8; box-shadow: none; }
 
-    .search-input { margin-bottom: 10px; background: #f1f5f9; }
+    .search-input { margin-bottom: 10px; background: #f1f5f9; border-color: transparent; }
 
     /* แถบปุ่มหมวดหมู่ (Folder Chips) */
     .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: none; }
@@ -134,34 +137,36 @@
     .cat-chip {
       flex-shrink: 0; padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border);
       background: #f8fafc; color: var(--sub); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: all 0.15s;
     }
-    .cat-chip.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+    .cat-chip.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); box-shadow: 0 3px 10px rgba(5, 150, 105, 0.2); }
     .btn-cat-manage {
-      background: #f1f5f9; color: var(--text); border: 1.5px solid var(--border);
-      border-radius: 14px; padding: 10px 11px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      background: #fff; color: var(--text); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .btn-cat-manage.purple { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
 
     .cat-tag { display: inline-block; background: #f1f5f9; color: #475569; font-size: 11px; padding: 1px 7px; border-radius: 8px; margin-left: 4px; }
 
-    .list-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f1f5f9; }
     .list-item:last-child { border-bottom: none; }
     .item-name { font-weight: 600; font-size: 15px; color: var(--text); }
     .item-meta { font-size: 12px; color: var(--sub); margin-top: 2px; }
-    .stock-badge { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 20px; min-width: 38px; text-align: center; }
+    .stock-badge { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 20px; min-width: 38px; text-align: center; }
     .stock-ok { background: #dcfce7; color: #166534; }
     .stock-neg { background: #fee2e2; color: #b91c1c; }
 
-    .btn-restock { background: #e0f2fe; color: #0369a1; border: none; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn-del { background: #fee2e2; color: var(--danger); border: none; padding: 6px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn-edit-sm { background: #fef3c7; color: #b45309; border: none; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-restock { background: #e0f2fe; color: #0369a1; border: none; padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-del { background: #fee2e2; color: var(--danger); border: none; padding: 7px 9px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-edit-sm { background: #fef3c7; color: #b45309; border: none; padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .tab-page { display: none; animation: fadeIn 0.2s ease; }
     .tab-page.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; background: #e2e8f0; padding: 4px; border-radius: 14px; }
-    .sub-tab-btn { border: none; background: transparent; padding: 8px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--sub); cursor: pointer; }
+    .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; background: #e2e8f0; padding: 4px; border-radius: 14px; }
+    .sub-tab-btn { border: none; background: transparent; padding: 8px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--sub); cursor: pointer; transition: all 0.15s; }
     .sub-tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
 
     .bottom-nav {
@@ -177,31 +182,121 @@
 
     .scan-fab-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; top: -22px; }
     .scan-fab {
-      width: 60px; height: 60px; border-radius: 50%;
+      width: 62px; height: 62px; border-radius: 50%;
       background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #fff; border: 4px solid #ffffff; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.4);
+      color: #fff; border: 4px solid #ffffff; box-shadow: 0 8px 22px rgba(2, 132, 199, 0.42);
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .scan-fab:active { transform: scale(0.92); }
     .scan-fab svg { width: 28px; height: 28px; }
     .scan-fab-label { font-size: 11px; font-weight: 600; color: #0369a1; margin-top: 2px; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 500; display: none; align-items: flex-end; justify-content: center; max-width: 480px; margin: 0 auto; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); z-index: 500; display: none; align-items: flex-end; justify-content: center; max-width: 480px; margin: 0 auto; }
     .modal-backdrop.open { display: flex; }
-    .modal-sheet { background: #fff; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 20px 18px 28px; animation: slideUp 0.2s ease; }
+    .modal-sheet { background: #fff; width: 100%; max-height: 92vh; overflow-y: auto; border-radius: 26px 26px 0 0; padding: 20px 18px 28px; animation: slideUp 0.22s ease; }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .btn-close-modal { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 17px; font-weight: 700; color: var(--text); }
+    .btn-close-modal { background: #f1f5f9; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; color: var(--sub); cursor: pointer; }
 
-    .opt-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: #f8fafc; border: 1px solid var(--border); padding: 10px 12px;
-      border-radius: 12px; margin-bottom: 8px; font-size: 14px; font-weight: 500;
+    /* การ์ดตัวเลือกใบสรุปสต็อก (ออกแบบให้คุณแม่กดง่าย ไม่ใช้สัญลักษณ์งงๆ) */
+    .opt-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      transition: all 0.2s ease;
     }
-    .opt-left { display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0; color: var(--text); }
+    .opt-card.active {
+      border-color: var(--primary);
+      background: #f0fdf4;
+    }
+    .opt-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      margin: 0;
+    }
+    .opt-top input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .opt-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .opt-desc {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .threshold-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      gap: 8px;
+    }
+    .threshold-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .mini-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      flex-shrink: 0;
+    }
+    .mini-step-btn {
+      width: 40px;
+      height: 38px;
+      border: none;
+      background: #f1f5f9;
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+    .mini-step-btn:active {
+      background: #cbd5e1;
+    }
+    .mini-stepper input {
+      width: 46px;
+      height: 38px;
+      border: none;
+      background: #ffffff;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      padding: 0;
+      border-radius: 0;
+    }
+    .mini-stepper input:focus { box-shadow: none; }
+
     #summaryPreviewWrap {
-      margin-top: 12px; border: 1.5px solid var(--border); border-radius: 14px;
+      margin-top: 12px; border: 1.5px solid var(--border); border-radius: 16px;
       overflow: hidden; background: #f1f5f9; text-align: center;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.03);
     }
     #summaryPreviewImg { width: 100%; display: block; height: auto; }
 
@@ -299,7 +394,7 @@
           <button type="button" class="sub-tab-btn active" id="filter-all" onclick="setStockFilter('all')" style="font-size:12px; padding:7px 4px;">ทั้งหมด (<span id="countAll">0</span>)</button>
           <button type="button" class="sub-tab-btn" id="filter-neg" onclick="setStockFilter('neg')" style="font-size:12px; padding:7px 4px;">ติดลบ (<span id="countNeg">0</span>)</button>
         </div>
-        <select id="stockSort" onchange="renderStock()" style="padding:8px 10px; font-size:12px; font-weight:600; border-radius:12px; background:#f1f5f9;">
+        <select id="stockSort" onchange="renderStock()" style="padding:8px 10px; font-size:12px; font-weight:600; border-radius:12px; background:#f1f5f9; border-color:transparent;">
           <option value="stock_asc">เรียง: เหลือน้อย/ติดลบ</option>
           <option value="name_asc">เรียง: ชื่อ ก-ฮ / ກ-ຮ / A-Z</option>
           <option value="name_desc">เรียง: ชื่อ ฮ-ก / ຮ-ກ / Z-A</option>
@@ -378,25 +473,41 @@
         <button type="button" class="btn-close-modal" onclick="closeSummaryImageModal()">✕</button>
       </div>
 
-      <div class="opt-row">
-        <label class="opt-left">
-          <input type="checkbox" id="optRestock" checked onchange="generateSummaryImage()">
-          <span>⚠️ สินค้าที่ต้องเติม (คงเหลือ ≤)</span>
+      <div class="opt-card active" id="cardRestock">
+        <label class="opt-top">
+          <input type="checkbox" id="optRestock" checked onchange="toggleOptCard('cardRestock', this.checked); generateSummaryImage()">
+          <div>
+            <div class="opt-title">⚠️ เตือนของใกล้หมด (ต้องซื้อเพิ่ม)</div>
+            <div class="opt-desc">ดึงเฉพาะของที่เหลือในร้านน้อยกว่าหรือเท่ากับจำนวนด้านล่าง</div>
+          </div>
         </label>
-        <input type="number" id="optThreshold" value="5" min="0" max="999" onchange="generateSummaryImage()" style="width:68px; padding:6px 8px; text-align:center; font-size:14px;">
+        <div class="threshold-control" id="thresholdWrap">
+          <span class="threshold-label">เตือนเมื่อเหลือน้อยกว่า (ชิ้น):</span>
+          <div class="mini-stepper">
+            <button type="button" class="mini-step-btn" onclick="stepThreshold(-1)">−</button>
+            <input type="number" id="optThreshold" value="5" min="0" max="999" onchange="generateSummaryImage()" readonly>
+            <button type="button" class="mini-step-btn" onclick="stepThreshold(1)">+</button>
+          </div>
+        </div>
       </div>
 
-      <div class="opt-row">
-        <label class="opt-left">
-          <input type="checkbox" id="optTodaySold" checked onchange="generateSummaryImage()">
-          <span>🔥 สรุปของที่ขายไปวันนี้</span>
+      <div class="opt-card active" id="cardTodaySold">
+        <label class="opt-top">
+          <input type="checkbox" id="optTodaySold" checked onchange="toggleOptCard('cardTodaySold', this.checked); generateSummaryImage()">
+          <div>
+            <div class="opt-title">🔥 สรุปของที่ขายไปวันนี้</div>
+            <div class="opt-desc">แสดงรายการและจำนวนชิ้นที่ขายได้ทั้งหมดของวันนี้</div>
+          </div>
         </label>
       </div>
 
-      <div class="opt-row">
-        <label class="opt-left">
-          <input type="checkbox" id="optAllStock" onchange="generateSummaryImage()">
-          <span>📦 สินค้าทั้งหมด (แยกตามหมวดหมู่)</span>
+      <div class="opt-card" id="cardAllStock">
+        <label class="opt-top">
+          <input type="checkbox" id="optAllStock" onchange="toggleOptCard('cardAllStock', this.checked); generateSummaryImage()">
+          <div>
+            <div class="opt-title">📦 สินค้าทั้งหมด (แยกตามหมวดหมู่)</div>
+            <div class="opt-desc">แสดงรายการของทุกชิ้นในร้านพร้อมราคาและจำนวนคงเหลือ</div>
+          </div>
         </label>
       </div>
 
@@ -444,7 +555,7 @@
           <label style="margin-top:4px;">บาร์โค้ด (ถ้ามี)</label>
           <input type="text" id="newStockBarcode" placeholder="สแกนหรือเว้นว่างได้" oninput="autoFillRestockForm(this.value)">
         </div>
-        <button type="button" class="btn-restock" style="height:46px; padding:0 14px;" onclick="closeAddStockModal(); openScanner('stock');">📷 สแกน</button>
+        <button type="button" class="btn-restock" style="height:48px; padding:0 14px; border-radius:14px;" onclick="closeAddStockModal(); openScanner('stock');">📷 สแกน</button>
       </div>
 
       <label>ชื่อสินค้า</label>
@@ -588,6 +699,21 @@
     el.value = Math.max(min, (Number(el.value) || 0) + delta);
   }
 
+  function stepThreshold(delta) {
+    const el = document.getElementById('optThreshold');
+    const nextVal = Math.max(0, Math.min(999, (Number(el.value) || 0) + delta));
+    el.value = nextVal;
+    generateSummaryImage();
+  }
+
+  function toggleOptCard(cardId, isChecked) {
+    const card = document.getElementById(cardId);
+    if (card) card.classList.toggle('active', isChecked);
+    if (cardId === 'cardRestock') {
+      document.getElementById('thresholdWrap').style.display = isChecked ? 'flex' : 'none';
+    }
+  }
+
   function switchTab(tab, btn) {
     document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -720,11 +846,10 @@
     const catMap = {};
     allCategories.forEach(c => { catMap[String(c.CategoryID)] = c.CategoryName; });
 
-    // คำนวณความสูงของรูปภาพอัตโนมัติ
     const W = 720;
     const PAD = 36;
     const LINE = 36;
-    let H = 195; // ส่วนหัว + การ์ดสรุป
+    let H = 195;
 
     if (showRestock) H += 68 + Math.max(1, restockItems.length) * LINE + 22;
     if (showSold) H += 68 + Math.max(1, soldList.length) * LINE + 22;
@@ -739,18 +864,16 @@
       Object.values(groups).forEach(arr => { H += 38 + arr.length * 32 + 12; });
       H += 14;
     }
-    H += 54; // ท้ายกระดาษ
+    H += 54;
 
     const canvas = document.getElementById('summaryCanvas');
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // พื้นหลังสีขาวนวล
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(0, 0, W, H);
 
-    // แถบหัวกระดาษ
     const grad = ctx.createLinearGradient(0, 0, W, 110);
     grad.addColorStop(0, '#059669');
     grad.addColorStop(1, '#0284c7');
@@ -768,7 +891,6 @@
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
     ctx.fillText(`ข้อมูล ณ วันที่ ${dateStr} เวลา ${timeStr} น.`, PAD, 86);
 
-    // การ์ดสรุป 3 ช่อง
     let y = 126;
     const boxW = (W - PAD * 2 - 20) / 3;
     const drawMiniStat = (x, label, val, color) => {
@@ -784,7 +906,7 @@
       ctx.fillText(val, x + 14, y + 46);
     };
     drawMiniStat(PAD, 'สินค้าทั้งหมด', `${allProducts.length} รายการ`, '#0f172a');
-    drawMiniStat(PAD + boxW + 10, `ต้องเติม (≤${threshold})`, `${restockItems.length} รายการ`, restockItems.length > 0 ? '#dc2626' : '#059669');
+    drawMiniStat(PAD + boxW + 10, `ใกล้หมด (≤${threshold})`, `${restockItems.length} รายการ`, restockItems.length > 0 ? '#dc2626' : '#059669');
     drawMiniStat(PAD + (boxW + 10) * 2, 'ขายไปวันนี้', `${totalSoldQty} ชิ้น`, '#0369a1');
     y += 74;
 
@@ -797,9 +919,8 @@
       y += 54;
     };
 
-    // ส่วนที่ 1: สินค้าที่ต้องเติม
     if (showRestock) {
-      drawSectionHeader(`⚠️ สินค้าที่ต้องสั่งเติม (คงเหลือ ≤ ${threshold} ชิ้น)`, '#fee2e2', '#991b1b');
+      drawSectionHeader(`⚠️ ของใกล้หมดที่ต้องซื้อเพิ่ม (เหลือไม่เกิน ${threshold} ชิ้น)`, '#fee2e2', '#991b1b');
       if (restockItems.length === 0) {
         ctx.fillStyle = '#059669';
         ctx.font = '500 17px "Prompt", sans-serif';
@@ -827,7 +948,6 @@
       y += 20;
     }
 
-    // ส่วนที่ 2: ขายอะไรไปบ้างวันนี้
     if (showSold) {
       drawSectionHeader(`🔥 สรุปของที่ขายไปวันนี้ (${totalSoldQty} ชิ้น)`, '#e0f2fe', '#075985');
       if (soldList.length === 0) {
@@ -855,7 +975,6 @@
       y += 20;
     }
 
-    // ส่วนที่ 3: สินค้าทั้งหมดแยกตามหมวดหมู่
     if (showAll) {
       drawSectionHeader('📦 รายการสินค้าทั้งหมดในคลัง (แยกตามหมวด)', '#dcfce7', '#166534');
       const groups = {};
@@ -891,7 +1010,6 @@
       });
     }
 
-    // ท้ายกระดาษ
     ctx.fillStyle = '#94a3b8';
     ctx.font = '400 14px "Prompt", sans-serif';
     ctx.textAlign = 'center';
@@ -931,7 +1049,7 @@
       const file = new File([blob], `stock-summary-${d}.png`, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: 'ใบสรุปสต็อก ร้านค้าแม่จ๋า POS' });
+          await navigator.share({ files: [file], title: 'ใบสรุปสต็อก' });
         } catch (e) {}
       } else {
         downloadSummaryImage();
@@ -939,7 +1057,6 @@
     }, 'image/png');
   }
 
-  // จัดการหมวดหมู่
   function renderCategoryChips() {
     let html = `<button type="button" class="cat-chip ${selectedCategory === 'ALL' ? 'active' : ''}" onclick="selectCategoryChip('ALL')">ทั้งหมด</button>`;
     html += `<button type="button" class="cat-chip ${selectedCategory === 'NONE' ? 'active' : ''}" onclick="selectCategoryChip('NONE')">ยังไม่จัดหมวด</button>`;
