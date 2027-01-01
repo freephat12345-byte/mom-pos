@@ -199,7 +199,7 @@
     .modal-head h3 { font-size: 17px; font-weight: 700; color: var(--text); }
     .btn-close-modal { background: #f1f5f9; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; color: var(--sub); cursor: pointer; }
 
-    /* การ์ดตัวเลือกใบสรุปสต็อก (ออกแบบให้คุณแม่กดง่าย ไม่ใช้สัญลักษณ์งงๆ) */
+    /* การ์ดตัวเลือกใบสรุปสต็อก */
     .opt-card {
       background: #ffffff;
       border: 1.5px solid var(--border);
@@ -344,7 +344,7 @@
       <input type="text" id="sellName" list="productListOptions" placeholder="พิมพ์ชื่อสินค้า..." oninput="autoFillByName(this.value)">
       <datalist id="productListOptions"></datalist>
 
-      <div class="row">
+      <div class="row" id="sellPriceCostRow" style="display: none;">
         <div>
           <label>ราคาขาย (กีบ)</label>
           <input type="number" id="sellPrice" placeholder="0">
@@ -375,13 +375,13 @@
   <div id="tab-stock" class="tab-page">
     <div style="display:flex; gap:6px; margin-bottom:12px;">
       <button type="button" class="btn-submit blue" style="margin-top:0; flex:1; padding:11px 8px; font-size:14px;" onclick="openAddStockModal()">
-        ➕ เติมสินค้า
+        ➕ เติมสต็อก
       </button>
       <button type="button" class="btn-cat-manage" onclick="openCategoryModal()">
         📁 หมวด
       </button>
       <button type="button" class="btn-cat-manage purple" onclick="openSummaryImageModal()">
-        พิมพ์ใบสรุปรายการ
+        📸 สรุปรูป
       </button>
     </div>
 
@@ -469,7 +469,7 @@
   <div id="summaryImageModal" class="modal-backdrop" onclick="if(event.target===this) closeSummaryImageModal()">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>พิมพ์ใบสรุปรายการ</h3>
+        <h3>📸 สร้างรูปใบสรุปสต็อก</h3>
         <button type="button" class="btn-close-modal" onclick="closeSummaryImageModal()">✕</button>
       </div>
 
@@ -1122,7 +1122,15 @@
     await loadAllData();
   }
 
+  function toggleSellPriceCost() {
+    const barcode = document.getElementById('sellBarcode').value.trim();
+    const name = document.getElementById('sellName').value.trim();
+    const row = document.getElementById('sellPriceCostRow');
+    row.style.display = (barcode !== '' || name !== '') ? 'grid' : 'none';
+  }
+
   function autoFillProduct(barcode) {
+    toggleSellPriceCost();
     const found = allProducts.find(p => p.barcode === barcode.trim());
     const badge = document.getElementById('smartStatus');
     if (found) {
@@ -1140,6 +1148,7 @@
   }
 
   function autoFillByName(name) {
+    toggleSellPriceCost();
     const found = allProducts.find(p => p.name === name.trim());
     if (found) {
       document.getElementById('sellBarcode').value = found.barcode || '';
@@ -1215,6 +1224,7 @@
     document.getElementById('sellCost').value = '';
     document.getElementById('sellQty').value = '1';
     document.getElementById('smartStatus').className = 'smart-badge';
+    toggleSellPriceCost();
     btn.disabled = false; btn.innerText = '✅ ยืนยันการขาย';
 
     showToast(`✅ ขาย ${name} x${qty} เรียบร้อย`);
