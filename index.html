@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>POS System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #0284c7;
+      --danger: #ef4444;
+      --orange: #f59e0b;
+      --purple: #7c3aed;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --sub: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 115px;
+      min-height: 100vh;
+    }
+
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px 16px; }
+    .header h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge-live { background: #dcfce7; color: #166534; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .stat-card {
+      background: var(--card);
+      padding: 15px 14px;
+      border-radius: 18px;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--primary); }
+    .stat-card.profit::before { background: var(--orange); }
+    .stat-card.month-s::before { background: var(--accent); }
+    .stat-card.month-p::before { background: var(--purple); }
+    .stat-card small { font-size: 12px; color: var(--sub); font-weight: 500; display: block; margin-bottom: 4px; }
+    .stat-card .num { font-size: 19px; font-weight: 700; color: var(--primary-dark); }
+    .stat-card.profit .num { color: #d97706; }
+    .stat-card.month-s .num { color: #0369a1; }
+    .stat-card.month-p .num { color: #6d28d9; }
+
+    .card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    .insight-box {
+      background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+      border: 1px solid #c7d2fe;
+      border-radius: 18px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+    }
+    .insight-title { font-size: 14px; font-weight: 700; color: #3730a3; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .insight-text { font-size: 13px; color: #1e293b; line-height: 1.55; }
+    .insight-text b { color: #0f172a; }
+
+    .rank-item { padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .rank-item:last-child { border-bottom: none; }
+    .rank-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; }
+    .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 700; margin-right: 6px; background: #e2e8f0; color: #334155; }
+    .rank-badge.r1 { background: #fef08a; color: #854d0e; }
+    .rank-badge.r2 { background: #e2e8f0; color: #1e293b; }
+    .rank-badge.r3 { background: #fed7aa; color: #9a3412; }
+    .rank-bar-bg { width: 100%; height: 7px; background: #f1f5f9; border-radius: 10px; overflow: hidden; margin-top: 6px; }
+    .rank-bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #10b981); border-radius: 10px; }
+    .rank-meta { font-size: 12px; color: var(--sub); margin-top: 4px; display: flex; justify-content: space-between; }
+
+    .smart-badge { display: none; margin-top: 8px; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 500; }
+    .smart-badge.found { display: block; background: #dcfce7; color: #166534; }
+    .smart-badge.low { display: block; background: #fee2e2; color: #b91c1c; }
+
+    label { font-size: 12px; color: var(--sub); font-weight: 500; display: block; margin-top: 10px; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
+      font-size: 15px; background: #f8fafc; color: var(--text); transition: all 0.2s;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .qty-stepper { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; }
+    .btn-step { height: 46px; border-radius: 12px; border: 1.5px solid var(--border); background: #f1f5f9; font-size: 20px; font-weight: 700; color: var(--text); cursor: pointer; }
+    .qty-stepper input { text-align: center; font-weight: 700; font-size: 17px; }
+
+    .btn-submit {
+      width: 100%; padding: 15px; background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 600;
+      margin-top: 16px; cursor: pointer; box-shadow: 0 6px 15px rgba(16, 185, 129, 0.25);
+    }
+    .btn-submit.blue { background: linear-gradient(135deg, #0284c7, #0369a1); box-shadow: 0 6px 15px rgba(2, 132, 199, 0.25); }
+    .btn-submit:disabled { background: #94a3b8; box-shadow: none; }
+
+    .search-input { margin-bottom: 10px; background: #f1f5f9; }
+
+    /* แถบปุ่มหมวดหมู่ (Folder Chips) */
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-chip.active {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+    .btn-cat-manage {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 8px;
+      margin-left: 4px;
+    }
+
+    .list-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .list-item:last-child { border-bottom: none; }
+    .item-name { font-weight: 600; font-size: 15px; color: var(--text); }
+    .item-meta { font-size: 12px; color: var(--sub); margin-top: 2px; }
+    .stock-badge { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 20px; min-width: 38px; text-align: center; }
+    .stock-ok { background: #dcfce7; color: #166534; }
+    .stock-neg { background: #fee2e2; color: #b91c1c; }
+
+    .btn-restock { background: #e0f2fe; color: #0369a1; border: none; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-del { background: #fee2e2; color: var(--danger); border: none; padding: 6px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-edit-sm { background: #fef3c7; color: #b45309; border: none; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    .tab-page { display: none; animation: fadeIn 0.2s ease; }
+    .tab-page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; background: #e2e8f0; padding: 4px; border-radius: 14px; }
+    .sub-tab-btn { border: none; background: transparent; padding: 8px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--sub); cursor: pointer; }
+    .sub-tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr; align-items: center;
+      padding: 8px 10px 14px; border-top: 1px solid var(--border);
+      box-shadow: 0 -8px 25px rgba(15, 23, 42, 0.06); z-index: 100;
+    }
+    .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; border: none; color: var(--sub); font-size: 11px; font-weight: 500; cursor: pointer; padding: 6px 2px; }
+    .nav-item.active { color: var(--primary-dark); font-weight: 600; }
+    .nav-item svg { width: 22px; height: 22px; stroke-width: 2; }
+
+    .scan-fab-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; top: -22px; }
+    .scan-fab {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff; border: 4px solid #ffffff; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.4);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .scan-fab:active { transform: scale(0.92); }
+    .scan-fab svg { width: 28px; height: 28px; }
+    .scan-fab-label { font-size: 11px; font-weight: 600; color: #0369a1; margin-top: 2px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 500; display: none; align-items: flex-end; justify-content: center; max-width: 480px; margin: 0 auto; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { background: #fff; width: 100%; max-height: 88vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 20px 18px 28px; animation: slideUp 0.2s ease; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .btn-close-modal { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+
+    .scanner-overlay { position: fixed; inset: 0; background: #0f172a; z-index: 999; display: none; flex-direction: column; max-width: 480px; margin: 0 auto; }
+    .scanner-overlay.open { display: flex; }
+    .scanner-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; color: #fff; }
+    .btn-close-scan { background: rgba(255,255,255,0.18); color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+    .scanner-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 20px 40px; }
+    #reader { width: 100%; border-radius: 20px; overflow: hidden; border: 3px solid #38bdf8; background: #000; }
+    .scanner-hint { color: #cbd5e1; font-size: 14px; margin-top: 18px; text-align: center; }
+
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 30px; font-size: 13px; font-weight: 500; z-index: 1200; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="header">
+    <h1>🛍️ระบบวิเคราะห์ร้านค้า</h1>
+    <span class="badge-live">● ออนไลน์</span>
+  </div>
+
+  <!-- แท็บ 1: หน้าร้าน -->
+  <div id="tab-sell" class="tab-page active">
+    <div class="summary-grid">
+      <div class="stat-card">
+        <small>ยอดขายวันนี้</small>
+        <div class="num" id="todaySales">0 กีบ</div>
+      </div>
+      <div class="stat-card profit">
+        <small>กำไรวันนี้</small>
+        <div class="num" id="todayProfit">0 กีบ</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📝 บันทึกการขาย</div>
+
+      <label>บาร์โค้ด (สแกนจากปุ่มด้านล่าง หรือพิมพ์เอง)</label>
+      <input type="text" id="sellBarcode" placeholder="รหัสบาร์โค้ด" oninput="autoFillProduct(this.value)">
+      <div id="smartStatus" class="smart-badge"></div>
+
+      <label>ชื่อสินค้า</label>
+      <input type="text" id="sellName" list="productListOptions" placeholder="พิมพ์ชื่อสินค้า..." oninput="autoFillByName(this.value)">
+      <datalist id="productListOptions"></datalist>
+
+      <div class="row">
+        <div>
+          <label>ราคาขาย (กีบ)</label>
+          <input type="number" id="sellPrice" placeholder="0">
+        </div>
+        <div>
+          <label>ต้นทุน (กีบ)</label>
+          <input type="number" id="sellCost" placeholder="0">
+        </div>
+      </div>
+
+      <label>จำนวน (ชิ้น)</label>
+      <div class="qty-stepper">
+        <button type="button" class="btn-step" onclick="stepQty('sellQty', -1)">−</button>
+        <input type="number" id="sellQty" value="1" min="1">
+        <button type="button" class="btn-step" onclick="stepQty('sellQty', 1)">+</button>
+      </div>
+
+      <button type="button" class="btn-submit" id="btnSaveSale" onclick="saveSale()">✅ ยืนยันการขาย</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🕒 รายการขายวันนี้</div>
+      <div id="todayList">กำลังโหลดข้อมูล...</div>
+    </div>
+  </div>
+
+  <!-- แท็บ 2: คลังสินค้า (หมวดหมู่ + เรียงลำดับ + ซ่อนฟอร์มเติมสต็อก) -->
+  <div id="tab-stock" class="tab-page">
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <button type="button" class="btn-submit blue" style="margin-top:0; flex:1; padding:12px; font-size:15px;" onclick="openAddStockModal()">
+        ➕ เติมสต็อก / เพิ่มสินค้า
+      </button>
+      <button type="button" class="btn-cat-manage" onclick="openCategoryModal()">
+        📁 หมวดหมู่
+      </button>
+    </div>
+
+    <div class="card" style="padding:14px;">
+      <!-- แถบโฟลเดอร์หมวดหมู่ -->
+      <div id="categoryChips" class="cat-bar"></div>
+
+      <input type="text" id="stockSearch" class="search-input" placeholder="🔍 ค้นหาชื่อสินค้า หรือบาร์โค้ด..." oninput="renderStock()">
+
+      <!-- แถบกรองสถานะ + เรียงลำดับ -->
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px; align-items:center;">
+        <div class="sub-tabs" style="margin-bottom:0;">
+          <button type="button" class="sub-tab-btn active" id="filter-all" onclick="setStockFilter('all')" style="font-size:12px; padding:7px 4px;">ทั้งหมด (<span id="countAll">0</span>)</button>
+          <button type="button" class="sub-tab-btn" id="filter-neg" onclick="setStockFilter('neg')" style="font-size:12px; padding:7px 4px;">ติดลบ (<span id="countNeg">0</span>)</button>
+        </div>
+        <select id="stockSort" onchange="renderStock()" style="padding:8px 10px; font-size:12px; font-weight:600; border-radius:12px; background:#f1f5f9;">
+          <option value="stock_asc">เรียง: เหลือน้อย/ติดลบ</option>
+          <option value="name_asc">เรียง: ชื่อ ก-ฮ / ກ-ຮ / A-Z</option>
+          <option value="name_desc">เรียง: ชื่อ ฮ-ก / ຮ-ກ / Z-A</option>
+          <option value="price_asc">เรียง: ราคา น้อย → มาก</option>
+          <option value="price_desc">เรียง: ราคา มาก → น้อย</option>
+          <option value="updated_desc">เรียง: วันที่เติมล่าสุด</option>
+        </select>
+      </div>
+
+      <div id="stockList">กำลังโหลดข้อมูล...</div>
+    </div>
+  </div>
+
+  <!-- แท็บ 3: สรุปผล & ประวัติย้อนหลัง -->
+  <div id="tab-history" class="tab-page">
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab-btn active" id="sub-month" onclick="switchHistoryMode('month')">📊 สรุปรายเดือน</button>
+      <button type="button" class="sub-tab-btn" id="sub-day" onclick="switchHistoryMode('day')">📅 ดูรายวัน</button>
+    </div>
+
+    <div id="histModeMonth">
+      <div class="card">
+        <div class="card-title">📆 เลือกเดือนที่ต้องการดู</div>
+        <input type="month" id="historyMonth" onchange="loadMonthlyReport()">
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat-card month-s">
+          <small>ยอดขายรวมเดือนนี้</small>
+          <div class="num" id="monthSales">0 กีบ</div>
+        </div>
+        <div class="stat-card month-p">
+          <small>กำไรสุทธิเดือนนี้</small>
+          <div class="num" id="monthProfit">0 กีบ</div>
+        </div>
+      </div>
+
+      <div class="insight-box">
+        <div class="insight-title">🤖 สรุปภาพรวมอัจฉริยะ</div>
+        <div class="insight-text" id="smartInsightText">กำลังวิเคราะห์ข้อมูล...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏆 อันดับสินค้าขายดีประจำเดือน</div>
+        <div id="topSellersList">กำลังคำนวณ...</div>
+      </div>
+    </div>
+
+    <div id="histModeDay" style="display:none;">
+      <div class="card">
+        <div class="card-title">📅 เลือกวันที่ดูประวัติ</div>
+        <input type="date" id="historyDate" onchange="loadHistory()">
+      </div>
+      <div class="summary-grid">
+        <div class="stat-card">
+          <small>ยอดขายวันนั้น</small>
+          <div class="num" id="histSales">0 กีบ</div>
+        </div>
+        <div class="stat-card profit">
+          <small>กำไรวันนั้น</small>
+          <div class="num" id="histProfit">0 กีบ</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 รายละเอียดการขาย</div>
+        <div id="historyList">เลือกวันที่เพื่อดูข้อมูล</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal จัดการหมวดหมู่ (เพิ่ม / แก้ไขชื่อ / ลบ) -->
+  <div id="categoryModal" class="modal-backdrop" onclick="if(event.target===this) closeCategoryModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>📁 จัดการหมวดหมู่สินค้า</h3>
+        <button type="button" class="btn-close-modal" onclick="closeCategoryModal()">✕</button>
+      </div>
+
+      <label style="margin-top:4px;">เพิ่มหมวดหมู่ใหม่ (เช่น เครื่องแป้ง, เครื่องดื่ม)</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="newCatName" placeholder="พิมพ์ชื่อหมวดหมู่...">
+        <button type="button" class="btn-submit blue" style="width:auto; margin-top:0; padding:0 18px; white-space:nowrap;" onclick="addCategory()">+ เพิ่ม</button>
+      </div>
+
+      <label style="margin-top:16px;">รายการหมวดหมู่ทั้งหมด</label>
+      <div id="categoryManageList">กำลังโหลด...</div>
+    </div>
+  </div>
+
+  <!-- Modal เติมสต็อก / เพิ่มสินค้าใหม่ -->
+  <div id="addStockModal" class="modal-backdrop" onclick="if(event.target===this) closeAddStockModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>📥 เติมสต็อก / เพิ่มสินค้าใหม่</h3>
+        <button type="button" class="btn-close-modal" onclick="closeAddStockModal()">✕</button>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:flex-end;">
+        <div style="flex:1;">
+          <label style="margin-top:4px;">บาร์โค้ด (ถ้ามี)</label>
+          <input type="text" id="newStockBarcode" placeholder="สแกนหรือเว้นว่างได้" oninput="autoFillRestockForm(this.value)">
+        </div>
+        <button type="button" class="btn-restock" style="height:46px; padding:0 14px;" onclick="closeAddStockModal(); openScanner('stock');">📷 สแกน</button>
+      </div>
+
+      <label>ชื่อสินค้า</label>
+      <input type="text" id="newStockName" list="productListOptions" placeholder="เช่น มาม่า, แฟ้บ" oninput="autoFillRestockByName(this.value)">
+
+      <label>หมวดหมู่</label>
+      <select id="newStockCategory"></select>
+
+      <div class="row">
+        <div>
+          <label>ราคาขาย (กีบ)</label>
+          <input type="number" id="newStockPrice" placeholder="0">
+        </div>
+        <div>
+          <label>ต้นทุน (กีบ)</label>
+          <input type="number" id="newStockCost" placeholder="0">
+        </div>
+      </div>
+
+      <label>จำนวนที่ซื้อมาเติม (+ ชิ้น)</label>
+      <div class="qty-stepper">
+        <button type="button" class="btn-step" onclick="stepQty('newStockQty', -1)">−</button>
+        <input type="number" id="newStockQty" value="1" min="1">
+        <button type="button" class="btn-step" onclick="stepQty('newStockQty', 1)">+</button>
+      </div>
+
+      <button type="button" class="btn-submit blue" id="btnAddStock" onclick="submitNewOrRestock()">✅ บันทึกเติมสต็อก</button>
+    </div>
+  </div>
+
+  <!-- Modal เติมสต็อกด่วนจากรายการ (แก้หมวด/ราคาได้ด้วย) -->
+  <div id="restockModal" class="modal-backdrop" onclick="if(event.target===this) closeRestockModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>📦 เติมสต็อก / แก้ไขสินค้า</h3>
+        <button type="button" class="btn-close-modal" onclick="closeRestockModal()">✕</button>
+      </div>
+      <div id="modalProductInfo" style="font-size:14px; color:var(--sub); margin-bottom:8px;"></div>
+      <input type="hidden" id="modalBarcode">
+
+      <label>หมวดหมู่</label>
+      <select id="modalCategory"></select>
+
+      <label>จำนวนที่ซื้อมาเติม (+ ชิ้น)</label>
+      <div class="qty-stepper">
+        <button type="button" class="btn-step" onclick="stepQty('modalAddQty', -1)">−</button>
+        <input type="number" id="modalAddQty" value="0" min="0">
+        <button type="button" class="btn-step" onclick="stepQty('modalAddQty', 1)">+</button>
+      </div>
+      <div class="row">
+        <div>
+          <label>ราคาขาย (กีบ)</label>
+          <input type="number" id="modalPrice">
+        </div>
+        <div>
+          <label>ต้นทุน (กีบ)</label>
+          <input type="number" id="modalCost">
+        </div>
+      </div>
+      <button type="button" class="btn-submit blue" id="btnModalSave" onclick="confirmQuickRestock()">✅ บันทึกการเปลี่ยนแปลง</button>
+    </div>
+  </div>
+
+  <!-- หน้าสแกนเต็มจอ -->
+  <div id="scannerOverlay" class="scanner-overlay">
+    <div class="scanner-header">
+      <h2 id="scannerTitle">📷 สแกนบาร์โค้ด / QR</h2>
+      <button type="button" class="btn-close-scan" onclick="closeScanner()">✕</button>
+    </div>
+    <div class="scanner-body">
+      <div id="reader"></div>
+      <p class="scanner-hint">เล็งบาร์โค้ดหรือ QR Code ให้อยู่ในกรอบสีฟ้า<br>ระบบจะดึงข้อมูลสินค้าให้อัตโนมัติครับ</p>
+    </div>
+  </div>
+
+  <!-- แถบเมนูด้านล่าง -->
+  <div class="bottom-nav">
+    <button class="nav-item active" id="nav-sell" onclick="switchTab('sell', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>หน้าร้าน</span>
+    </button>
+
+    <button class="nav-item" id="nav-stock" onclick="switchTab('stock', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+      <span>คลังสินค้า</span>
+    </button>
+
+    <div class="scan-fab-wrapper">
+      <button type="button" class="scan-fab" onclick="openScanner('sell')" aria-label="สแกนบาร์โค้ด">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+          <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+          <rect x="7" y="7" width="3" height="3"></rect>
+          <rect x="14" y="7" width="3" height="3"></rect>
+          <rect x="7" y="14" width="3" height="3"></rect>
+          <line x1="14" y1="14" x2="17" y2="17"></line>
+        </svg>
+      </button>
+      <span class="scan-fab-label">สแกน</span>
+    </div>
+
+    <button class="nav-item" id="nav-history" onclick="switchTab('history', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span>สรุป/ประวัติ</span>
+    </button>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://sypcwvbndwsembozhbyp.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_YT6zGr6Azf_ZW75uirepYw_gONuW5fg';
+
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let allProducts = [];
+  let allCategories = [];
+  let selectedCategory = 'ALL'; // 'ALL' | 'NONE' | CategoryID
+  let html5QrCode = null;
+  let isScanning = false;
+  let scanMode = 'sell';
+  let stockFilterMode = 'all';
+
+  window.onload = () => {
+    const now = new Date();
+    document.getElementById('historyDate').value = now.toISOString().split('T')[0];
+    document.getElementById('historyMonth').value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    loadAllData();
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2400);
+  }
+
+  function stepQty(id, delta) {
+    const el = document.getElementById(id);
+    const min = id === 'modalAddQty' ? 0 : 1;
+    el.value = Math.max(min, (Number(el.value) || 0) + delta);
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (tab === 'history') {
+      loadMonthlyReport();
+      loadHistory();
+    }
+  }
+
+  function switchHistoryMode(mode) {
+    document.getElementById('sub-month').classList.toggle('active', mode === 'month');
+    document.getElementById('sub-day').classList.toggle('active', mode === 'day');
+    document.getElementById('histModeMonth').style.display = mode === 'month' ? 'block' : 'none';
+    document.getElementById('histModeDay').style.display = mode === 'day' ? 'block' : 'none';
+    if (mode === 'month') loadMonthlyReport();
+    else loadHistory();
+  }
+
+  function openAddStockModal() {
+    populateCategorySelects();
+    document.getElementById('addStockModal').classList.add('open');
+  }
+  function closeAddStockModal() { document.getElementById('addStockModal').classList.remove('open'); }
+
+  function openCategoryModal() {
+    renderCategoryManageList();
+    document.getElementById('categoryModal').classList.add('open');
+  }
+  function closeCategoryModal() { document.getElementById('categoryModal').classList.remove('open'); }
+
+  function setStockFilter(mode) {
+    stockFilterMode = mode;
+    document.getElementById('filter-all').classList.toggle('active', mode === 'all');
+    document.getElementById('filter-neg').classList.toggle('active', mode === 'neg');
+    renderStock();
+  }
+
+  function selectCategoryChip(catId) {
+    selectedCategory = catId;
+    renderCategoryChips();
+    renderStock();
+  }
+
+  function openScanner(mode = 'sell') {
+    scanMode = mode;
+    document.getElementById('scannerTitle').innerText = mode === 'stock' ? '📷 สแกนเติมสต็อก' : '📷 สแกนบาร์โค้ดขายของ';
+    document.getElementById('scannerOverlay').classList.add('open');
+
+    html5QrCode = new Html5Qrcode("reader");
+    html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 180 } },
+      (decodedText) => {
+        if (navigator.vibrate) navigator.vibrate(120);
+        closeScanner();
+        if (scanMode === 'stock') {
+          document.getElementById('newStockBarcode').value = decodedText;
+          autoFillRestockForm(decodedText);
+          switchTab('stock', document.getElementById('nav-stock'));
+          openAddStockModal();
+        } else {
+          document.getElementById('sellBarcode').value = decodedText;
+          autoFillProduct(decodedText);
+          switchTab('sell', document.getElementById('nav-sell'));
+        }
+      },
+      () => {}
+    ).then(() => { isScanning = true; })
+     .catch(() => {
+       closeScanner();
+       alert('เปิดกล้องไม่ได้: กรุณาเปิดผ่านลิงก์ https:// บน Chrome/Safari และกดอนุญาตสิทธิ์กล้องครับ');
+     });
+  }
+
+  function closeScanner() {
+    document.getElementById('scannerOverlay').classList.remove('open');
+    if (html5QrCode && isScanning) {
+      html5QrCode.stop().then(() => { html5QrCode.clear(); isScanning = false; }).catch(() => { isScanning = false; });
+    }
+  }
+
+  async function loadAllData() {
+    const [{ data: cats }, { data: products }] = await Promise.all([
+      db.from('Categories').select('*').order('CategoryID', { ascending: true }),
+      db.from('products').select('*')
+    ]);
+
+    allCategories = cats || [];
+    allProducts = products || [];
+
+    renderCategoryChips();
+    populateCategorySelects();
+    renderCategoryManageList();
+    renderStock();
+
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const { data: sales } = await db
+      .from('sales')
+      .select('*')
+      .gte('created_at', todayStart.toISOString())
+      .order('created_at', { ascending: false });
+
+    renderTodaySales(sales || []);
+  }
+
+  // จัดการหมวดหมู่ (เพิ่ม / แก้ไขชื่อ / ลบ)
+  function renderCategoryChips() {
+    let html = `<button type="button" class="cat-chip ${selectedCategory === 'ALL' ? 'active' : ''}" onclick="selectCategoryChip('ALL')">ทั้งหมด</button>`;
+    html += `<button type="button" class="cat-chip ${selectedCategory === 'NONE' ? 'active' : ''}" onclick="selectCategoryChip('NONE')">ยังไม่จัดหมวด</button>`;
+    allCategories.forEach(c => {
+      const act = String(selectedCategory) === String(c.CategoryID) ? 'active' : '';
+      html += `<button type="button" class="cat-chip ${act}" onclick="selectCategoryChip('${c.CategoryID}')">📁 ${c.CategoryName}</button>`;
+    });
+    document.getElementById('categoryChips').innerHTML = html;
+  }
+
+  function populateCategorySelects() {
+    let opts = `<option value="">— ยังไม่จัดหมวดหมู่ —</option>`;
+    allCategories.forEach(c => {
+      opts += `<option value="${c.CategoryID}">${c.CategoryName}</option>`;
+    });
+    document.getElementById('newStockCategory').innerHTML = opts;
+    document.getElementById('modalCategory').innerHTML = opts;
+  }
+
+  function renderCategoryManageList() {
+    let html = '';
+    allCategories.forEach(c => {
+      const count = allProducts.filter(p => String(p.CategoryID) === String(c.CategoryID)).length;
+      const safeName = (c.CategoryName || '').replace(/'/g, "\\'");
+      html += `
+        <div class="list-item">
+          <div>
+            <div class="item-name">📁 ${c.CategoryName}</div>
+            <div class="item-meta">มีสินค้า ${count} รายการ</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-edit-sm" onclick="renameCategory(${c.CategoryID}, '${safeName}')">✏️ แก้ชื่อ</button>
+            <button type="button" class="btn-del" onclick="deleteCategory(${c.CategoryID}, '${safeName}')">ลบ</button>
+          </div>
+        </div>`;
+    });
+    document.getElementById('categoryManageList').innerHTML = html || '<p style="text-align:center;color:#94a3b8;padding:12px 0;">ยังไม่มีหมวดหมู่ พิมพ์เพิ่มด้านบนได้เลย</p>';
+  }
+
+  async function addCategory() {
+    const name = document.getElementById('newCatName').value.trim();
+    if (!name) return alert('กรุณาพิมพ์ชื่อหมวดหมู่ครับ');
+    const { error } = await db.from('Categories').insert([{ CategoryName: name }]);
+    if (error) return alert('เพิ่มหมวดหมู่ไม่สำเร็จ: ' + error.message);
+    document.getElementById('newCatName').value = '';
+    showToast(`📁 สร้างหมวด "${name}" แล้ว`);
+    await loadAllData();
+  }
+
+  async function renameCategory(id, oldName) {
+    const newName = prompt('แก้ไขชื่อหมวดหมู่:', oldName);
+    if (!newName || !newName.trim() || newName.trim() === oldName) return;
+    const { error } = await db.from('Categories').update({ CategoryName: newName.trim() }).eq('CategoryID', id);
+    if (error) return alert('แก้ไขชื่อไม่สำเร็จ: ' + error.message);
+    showToast(`✏️ เปลี่ยนชื่อเป็น "${newName.trim()}" แล้ว`);
+    await loadAllData();
+  }
+
+  async function deleteCategory(id, name) {
+    if (!confirm(`ยืนยันลบหมวด "${name}"?\n(สินค้าข้างในจะไม่ถูกลบ แต่จะย้ายไปอยู่ "ยังไม่จัดหมวด")`)) return;
+    await db.from('products').update({ CategoryID: null }).eq('CategoryID', id);
+    await db.from('Categories').delete().eq('CategoryID', id);
+    if (String(selectedCategory) === String(id)) selectedCategory = 'ALL';
+    showToast(`🗑️ ลบหมวด "${name}" แล้ว`);
+    await loadAllData();
+  }
+
+  function autoFillProduct(barcode) {
+    const found = allProducts.find(p => p.barcode === barcode.trim());
+    const badge = document.getElementById('smartStatus');
+    if (found) {
+      document.getElementById('sellName').value = found.name || '';
+      document.getElementById('sellPrice').value = found.price || '';
+      document.getElementById('sellCost').value = found.cost || '';
+      const stk = Number(found.stock) || 0;
+      badge.className = 'smart-badge ' + (stk <= 0 ? 'low' : 'found');
+      badge.innerText = stk <= 0
+        ? `พบสินค้า: ${found.name} (คงเหลือ ${stk} ชิ้น · ขายต่อจะติดลบเพิ่ม)`
+        : `พบสินค้า: ${found.name} (คงเหลือ ${stk} ชิ้น)`;
+    } else {
+      badge.className = 'smart-badge';
+    }
+  }
+
+  function autoFillByName(name) {
+    const found = allProducts.find(p => p.name === name.trim());
+    if (found) {
+      document.getElementById('sellBarcode').value = found.barcode || '';
+      document.getElementById('sellPrice').value = found.price || '';
+      document.getElementById('sellCost').value = found.cost || '';
+      autoFillProduct(found.barcode);
+    }
+  }
+
+  function autoFillRestockForm(barcode) {
+    const found = allProducts.find(p => p.barcode === barcode.trim());
+    if (found) {
+      document.getElementById('newStockName').value = found.name || '';
+      document.getElementById('newStockPrice').value = found.price || '';
+      document.getElementById('newStockCost').value = found.cost || '';
+      document.getElementById('newStockCategory').value = found.CategoryID || '';
+      showToast(`พบสินค้าเดิม (คงเหลือ ${found.stock || 0} ชิ้น)`);
+    }
+  }
+
+  function autoFillRestockByName(name) {
+    const found = allProducts.find(p => p.name === name.trim());
+    if (found) {
+      document.getElementById('newStockBarcode').value = found.barcode || '';
+      document.getElementById('newStockPrice').value = found.price || '';
+      document.getElementById('newStockCost').value = found.cost || '';
+      document.getElementById('newStockCategory').value = found.CategoryID || '';
+    }
+  }
+
+  async function saveSale() {
+    const barcodeInput = document.getElementById('sellBarcode').value.trim();
+    const name = document.getElementById('sellName').value.trim();
+    const price = Number(document.getElementById('sellPrice').value) || 0;
+    const cost = Number(document.getElementById('sellCost').value) || 0;
+    const qty = Number(document.getElementById('sellQty').value) || 1;
+
+    if (!name || price <= 0) return alert('กรุณากรอกชื่อสินค้าและราคาขายครับ');
+
+    const btn = document.getElementById('btnSaveSale');
+    btn.disabled = true; btn.innerText = '⏳ กำลังบันทึก...';
+
+    const existing = allProducts.find(p => (barcodeInput && p.barcode === barcodeInput) || p.name === name);
+    const barcode = existing ? existing.barcode : (barcodeInput || ('NO-BC-' + Date.now()));
+
+    const totalPrice = price * qty;
+    const totalProfit = (price - cost) * qty;
+
+    const { error: saleErr } = await db.from('sales').insert([{
+      barcode, product_name: name, qty, total_price: totalPrice, total_profit: totalProfit
+    }]);
+
+    if (saleErr) {
+      alert('บันทึกไม่สำเร็จ: ' + saleErr.message);
+      btn.disabled = false; btn.innerText = '✅ ยืนยันการขาย';
+      return;
+    }
+
+    if (existing) {
+      const newStock = (Number(existing.stock) || 0) - qty;
+      await db.from('products').update({
+        name, price, cost, stock: newStock, LastUpdated: new Date().toISOString()
+      }).eq('barcode', existing.barcode);
+    } else {
+      await db.from('products').insert([{
+        barcode, name, price, cost, stock: -qty, LastUpdated: new Date().toISOString()
+      }]);
+    }
+
+    document.getElementById('sellBarcode').value = '';
+    document.getElementById('sellName').value = '';
+    document.getElementById('sellPrice').value = '';
+    document.getElementById('sellCost').value = '';
+    document.getElementById('sellQty').value = '1';
+    document.getElementById('smartStatus').className = 'smart-badge';
+    btn.disabled = false; btn.innerText = '✅ ยืนยันการขาย';
+
+    showToast(`✅ ขาย ${name} x${qty} เรียบร้อย`);
+    await loadAllData();
+  }
+
+  async function submitNewOrRestock() {
+    const barcodeInput = document.getElementById('newStockBarcode').value.trim();
+    const name = document.getElementById('newStockName').value.trim();
+    const price = Number(document.getElementById('newStockPrice').value) || 0;
+    const cost = Number(document.getElementById('newStockCost').value) || 0;
+    const addQty = Number(document.getElementById('newStockQty').value) || 0;
+    const catVal = document.getElementById('newStockCategory').value;
+    const categoryId = catVal ? Number(catVal) : null;
+
+    if (!name || addQty <= 0) return alert('กรุณากรอกชื่อสินค้าและจำนวนที่เติมครับ');
+
+    const btn = document.getElementById('btnAddStock');
+    btn.disabled = true; btn.innerText = '⏳ กำลังบันทึก...';
+
+    const existing = allProducts.find(p => (barcodeInput && p.barcode === barcodeInput) || p.name === name);
+    if (existing) {
+      const updatedStock = (Number(existing.stock) || 0) + addQty;
+      await db.from('products').update({
+        name,
+        price: price || existing.price,
+        cost: cost || existing.cost,
+        stock: updatedStock,
+        CategoryID: categoryId !== null ? categoryId : existing.CategoryID,
+        LastUpdated: new Date().toISOString()
+      }).eq('barcode', existing.barcode);
+      showToast(`📦 เติมสต็อก ${name} (+${addQty}) → คงเหลือ ${updatedStock}`);
+    } else {
+      const newBarcode = barcodeInput || ('NO-BC-' + Date.now());
+      await db.from('products').insert([{
+        barcode: newBarcode, name, price, cost, stock: addQty, CategoryID: categoryId, LastUpdated: new Date().toISOString()
+      }]);
+      showToast(`✨ เพิ่มสินค้าใหม่ ${name} (+${addQty}) เรียบร้อย`);
+    }
+
+    document.getElementById('newStockBarcode').value = '';
+    document.getElementById('newStockName').value = '';
+    document.getElementById('newStockPrice').value = '';
+    document.getElementById('newStockCost').value = '';
+    document.getElementById('newStockQty').value = '1';
+    btn.disabled = false; btn.innerText = '✅ บันทึกเติมสต็อก';
+
+    closeAddStockModal();
+    await loadAllData();
+  }
+
+  function openRestockModal(barcode) {
+    const p = allProducts.find(item => item.barcode === barcode);
+    if (!p) return;
+    populateCategorySelects();
+    document.getElementById('modalBarcode').value = p.barcode;
+    document.getElementById('modalProductInfo').innerHTML = `<b>${p.name}</b> · ปัจจุบันคงเหลือ <b style="color:${(p.stock || 0) < 0 ? '#b91c1c' : '#059669'};">${p.stock || 0} ชิ้น</b>`;
+    document.getElementById('modalCategory').value = p.CategoryID || '';
+    document.getElementById('modalAddQty').value = '0';
+    document.getElementById('modalPrice').value = p.price || 0;
+    document.getElementById('modalCost').value = p.cost || 0;
+    document.getElementById('restockModal').classList.add('open');
+  }
+
+  function closeRestockModal() { document.getElementById('restockModal').classList.remove('open'); }
+
+  async function confirmQuickRestock() {
+    const barcode = document.getElementById('modalBarcode').value;
+    const addQty = Number(document.getElementById('modalAddQty').value) || 0;
+    const price = Number(document.getElementById('modalPrice').value) || 0;
+    const cost = Number(document.getElementById('modalCost').value) || 0;
+    const catVal = document.getElementById('modalCategory').value;
+    const categoryId = catVal ? Number(catVal) : null;
+
+    const p = allProducts.find(item => item.barcode === barcode);
+    if (!p) return;
+
+    const btn = document.getElementById('btnModalSave');
+    btn.disabled = true; btn.innerText = '⏳ กำลังบันทึก...';
+    const newStock = (Number(p.stock) || 0) + addQty;
+
+    await db.from('products').update({
+      stock: newStock, price, cost, CategoryID: categoryId, LastUpdated: new Date().toISOString()
+    }).eq('barcode', barcode);
+
+    btn.disabled = false; btn.innerText = '✅ บันทึกการเปลี่ยนแปลง';
+    closeRestockModal();
+    showToast(addQty > 0 ? `📦 เติม ${p.name} (+${addQty}) → คงเหลือ ${newStock}` : `✅ อัปเดต ${p.name} แล้ว`);
+    await loadAllData();
+  }
+
+  async function deleteProduct(barcode, name) {
+    if (!confirm(`ยืนยันลบสินค้า "${name}" ออกจากคลัง?`)) return;
+    await db.from('products').delete().eq('barcode', barcode);
+    showToast(`🗑️ ลบ ${name} แล้ว`);
+    loadAllData();
+  }
+
+  async function deleteSale(id, barcode, qty) {
+    if (!confirm('ยืนยันลบรายการขายนี้? (สต็อกจะเด้งคืนให้อัตโนมัติ)')) return;
+    await db.from('sales').delete().eq('id', id);
+    const p = allProducts.find(item => item.barcode === barcode);
+    if (p) {
+      await db.from('products').update({ stock: (Number(p.stock) || 0) + Number(qty || 1) }).eq('barcode', barcode);
+    }
+    showToast('🗑️ ลบรายการขายและคืนสต็อกแล้ว');
+    await loadAllData();
+    if (document.getElementById('tab-history').classList.contains('active')) {
+      loadHistory();
+      loadMonthlyReport();
+    }
+  }
+
+  function renderTodaySales(sales) {
+    let sumSales = 0, sumProfit = 0, html = '';
+    sales.forEach(s => {
+      sumSales += Number(s.total_price) || 0;
+      sumProfit += Number(s.total_profit) || 0;
+      const time = new Date(s.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      html += `
+        <div class="list-item">
+          <div>
+            <div class="item-name">${s.product_name} <span style="color:var(--primary-dark);">x${s.qty}</span></div>
+            <div class="item-meta">${time} น. · ขาย ${Number(s.total_price).toLocaleString()} กีบ · <span style="color:#d97706;">กำไร ${Number(s.total_profit).toLocaleString()}</span></div>
+          </div>
+          <button class="btn-del" onclick="deleteSale(${s.id}, '${s.barcode}', ${s.qty})">ลบ</button>
+        </div>`;
+    });
+    document.getElementById('todaySales').innerText = sumSales.toLocaleString() + ' กีบ';
+    document.getElementById('todayProfit').innerText = sumProfit.toLocaleString() + ' กีบ';
+    document.getElementById('todayList').innerHTML = html || '<p style="text-align:center;color:#94a3b8;padding:12px 0;">ยังไม่มีรายการขายวันนี้</p>';
+  }
+
+  function renderStock() {
+    const q = (document.getElementById('stockSearch').value || '').trim().toLowerCase();
+    const sortMode = (document.getElementById('stockSort') || {}).value || 'stock_asc';
+    let opts = '', html = '';
+    let negCount = 0;
+
+    allProducts.forEach(p => {
+      opts += `<option value="${p.name}">`;
+      if ((Number(p.stock) || 0) <= 0) negCount++;
+    });
+
+    const elAll = document.getElementById('countAll');
+    const elNeg = document.getElementById('countNeg');
+    if (elAll) elAll.innerText = allProducts.length;
+    if (elNeg) elNeg.innerText = negCount;
+
+    const catMap = {};
+    allCategories.forEach(c => { catMap[String(c.CategoryID)] = c.CategoryName; });
+
+    const filtered = allProducts
+      .filter(p => {
+        const matchSearch = !q || (p.name || '').toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q);
+        const matchStatus = stockFilterMode === 'all' || (Number(p.stock) || 0) <= 0;
+        const matchCat =
+          selectedCategory === 'ALL' ? true :
+          selectedCategory === 'NONE' ? !p.CategoryID :
+          String(p.CategoryID) === String(selectedCategory);
+        return matchSearch && matchStatus && matchCat;
+      })
+      .sort((a, b) => {
+        if (sortMode === 'name_asc') return (a.name || '').localeCompare(b.name || '', ['lo', 'th', 'en']);
+        if (sortMode === 'name_desc') return (b.name || '').localeCompare(a.name || '', ['lo', 'th', 'en']);
+        if (sortMode === 'price_asc') return (Number(a.price) || 0) - (Number(b.price) || 0);
+        if (sortMode === 'price_desc') return (Number(b.price) || 0) - (Number(a.price) || 0);
+        if (sortMode === 'updated_desc') return new Date(b.LastUpdated || 0) - new Date(a.LastUpdated || 0);
+        return (Number(a.stock) || 0) - (Number(b.stock) || 0);
+      });
+
+    filtered.forEach(p => {
+      const stk = Number(p.stock) || 0;
+      const badgeClass = stk <= 0 ? 'stock-neg' : 'stock-ok';
+      const catName = p.CategoryID ? catMap[String(p.CategoryID)] : '';
+      const catBadge = catName ? `<span class="cat-tag">${catName}</span>` : '';
+      html += `
+        <div class="list-item">
+          <div style="flex:1; min-width:0; padding-right:8px;">
+            <div class="item-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}${catBadge}</div>
+            <div class="item-meta">ขาย ${Number(p.price).toLocaleString()} · ทุน ${Number(p.cost).toLocaleString()} กีบ</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <span class="stock-badge ${badgeClass}">${stk}</span>
+            <button type="button" class="btn-restock" onclick="openRestockModal('${p.barcode}')">+ เติม</button>
+            <button type="button" class="btn-del" onclick="deleteProduct('${p.barcode}', '${(p.name || '').replace(/'/g, "\\'")}')">ลบ</button>
+          </div>
+        </div>`;
+    });
+
+    document.getElementById('productListOptions').innerHTML = opts;
+    document.getElementById('stockList').innerHTML = html || '<p style="text-align:center;color:#94a3b8;padding:18px 0;">ไม่พบรายการสินค้าในหมวดนี้</p>';
+  }
+
+  async function loadMonthlyReport() {
+    const mVal = document.getElementById('historyMonth').value;
+    if (!mVal) return;
+    const [year, month] = mVal.split('-').map(Number);
+    const start = new Date(year, month - 1, 1, 0, 0, 0);
+    const end = new Date(year, month, 0, 23, 59, 59);
+
+    const { data: sales } = await db
+      .from('sales')
+      .select('*')
+      .gte('created_at', start.toISOString())
+      .lte('created_at', end.toISOString());
+
+    const rows = sales || [];
+    let totalSales = 0, totalProfit = 0, totalQty = 0;
+    const map = {};
+
+    rows.forEach(s => {
+      const pName = s.product_name || 'ไม่ระบุชื่อ';
+      const qty = Number(s.qty) || 1;
+      const price = Number(s.total_price) || 0;
+      const profit = Number(s.total_profit) || 0;
+      totalSales += price;
+      totalProfit += profit;
+      totalQty += qty;
+
+      if (!map[pName]) map[pName] = { name: pName, qty: 0, sales: 0, profit: 0 };
+      map[pName].qty += qty;
+      map[pName].sales += price;
+      map[pName].profit += profit;
+    });
+
+    document.getElementById('monthSales').innerText = totalSales.toLocaleString() + ' กีบ';
+    document.getElementById('monthProfit').innerText = totalProfit.toLocaleString() + ' กีบ';
+
+    const ranked = Object.values(map).sort((a, b) => b.qty - a.qty).slice(0, 10);
+    const maxQty = ranked.length > 0 ? ranked[0].qty : 1;
+
+    let topHtml = '';
+    ranked.forEach((item, idx) => {
+      const pct = Math.max(8, Math.round((item.qty / maxQty) * 100));
+      const badgeCls = idx === 0 ? 'r1' : (idx === 1 ? 'r2' : (idx === 2 ? 'r3' : ''));
+      topHtml += `
+        <div class="rank-item">
+          <div class="rank-top">
+            <span><span class="rank-badge ${badgeCls}">${idx + 1}</span>${item.name}</span>
+            <span style="color:var(--accent);">${item.qty} ชิ้น</span>
+          </div>
+          <div class="rank-bar-bg"><div class="rank-bar-fill" style="width:${pct}%"></div></div>
+          <div class="rank-meta">
+            <span>ยอดขาย: ${item.sales.toLocaleString()} กีบ</span>
+            <span style="color:#d97706;">กำไร: ${item.profit.toLocaleString()} กีบ</span>
+          </div>
+        </div>`;
+    });
+    document.getElementById('topSellersList').innerHTML = topHtml || '<p style="text-align:center;color:#94a3b8;padding:12px 0;">ยังไม่มีรายการขายในเดือนนี้</p>';
+
+    const negStock = allProducts.filter(p => (Number(p.stock) || 0) < 0);
+    let insight = '';
+    if (rows.length === 0) {
+      insight = 'เดือนนี้ยังไม่มีรายการขายครับ เริ่มสแกนขายจากปุ่มสีฟ้าด้านล่างเพื่อให้ระบบช่วยวิเคราะห์ยอดขายและสินค้าขายดีได้เลย';
+    } else {
+      const margin = totalSales > 0 ? ((totalProfit / totalSales) * 100).toFixed(1) : 0;
+      const topByQty = ranked[0];
+      const topByProfit = Object.values(map).sort((a, b) => b.profit - a.profit)[0];
+      insight = `• เดือนนี้ขายไปทั้งหมด <b>${totalQty.toLocaleString()} ชิ้น</b> คิดเป็นอัตรากำไรเฉลี่ย <b>${margin}%</b><br>`;
+      if (topByQty) insight += `• ขายดีสุด (จำนวนชิ้น): <b>${topByQty.name}</b> (${topByQty.qty} ชิ้น)<br>`;
+      if (topByProfit) insight += `• ทำกำไรสูงสุด: <b>${topByProfit.name}</b> (+${topByProfit.profit.toLocaleString()} กีบ)<br>`;
+      if (negStock.length > 0) {
+        const names = negStock.slice(0, 3).map(p => `${p.name} (${p.stock})`).join(', ');
+        insight += `• ⚠️ มีสินค้าสต็อกติดลบ <b>${negStock.length} รายการ</b> เช่น ${names} — อย่าลืมไปกดเติมในหน้าคลังนะครับ`;
+      } else {
+        insight += `• ✅ สต็อกสินค้าทุกรายการเป็นปกติ ไม่มีรายการติดลบครับ`;
+      }
+    }
+    document.getElementById('smartInsightText').innerHTML = insight;
+  }
+
+  async function loadHistory() {
+    const dateVal = document.getElementById('historyDate').value;
+    if (!dateVal) return;
+    const start = new Date(dateVal + 'T00:00:00');
+    const end = new Date(dateVal + 'T23:59:59');
+
+    const { data: sales } = await db
+      .from('sales')
+      .select('*')
+      .gte('created_at', start.toISOString())
+      .lte('created_at', end.toISOString())
+      .order('created_at', { ascending: false });
+
+    let sumS = 0, sumP = 0, html = '';
+    (sales || []).forEach(s => {
+      sumS += Number(s.total_price) || 0;
+      sumP += Number(s.total_profit) || 0;
+      const time = new Date(s.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      html += `
+        <div class="list-item">
+          <div>
+            <div class="item-name">${s.product_name} <span style="color:var(--primary-dark);">x${s.qty}</span></div>
+            <div class="item-meta">${time} น. · ขาย ${Number(s.total_price).toLocaleString()} กีบ · กำไร ${Number(s.total_profit).toLocaleString()} กีบ</div>
+          </div>
+          <button class="btn-del" onclick="deleteSale(${s.id}, '${s.barcode}', ${s.qty})">ลบ</button>
+        </div>`;
+    });
+    document.getElementById('histSales').innerText = sumS.toLocaleString() + ' กีบ';
+    document.getElementById('histProfit').innerText = sumP.toLocaleString() + ' กีบ';
+    document.getElementById('historyList').innerHTML = html || '<p style="text-align:center;color:#94a3b8;padding:12px 0;">ไม่มีรายการขายในวันนี้</p>';
+  }
+</script>
+</body>
+</html>
